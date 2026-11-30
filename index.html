@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="LeanTrack" />
   <title>LeanTrack v3 — Indian & Fast Food, Home Workout Sync & Hydration</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1120'/><path d='M28 72V28h12v34h32v10H28z' fill='%2322d3ee'/><circle cx='70' cy='34' r='10' fill='%2310b981'/></svg>" />
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg: #0b1120;
@@ -1673,6 +1674,15 @@
     }
 
     renderAll();
+  </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => console.log('Service Worker active:', reg.scope))
+        .catch((err) => console.error('Service Worker error:', err));
+    });
+  }
   </script>
 </body>
 </html>
