@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LeanTrack" />
-  <title>LeanTrack v1.2 — Indian Nutrition, Hydration & Calisthenics Tracker</title>
+  <title>LeanTrack v2.0 — Clinical Nutrition, Hydration & Calisthenics Tracker</title>
   
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -30,6 +30,30 @@
       --orange: #fb923c;
       --radius: 16px;
     }
+
+    /* THEME OVERRIDES */
+    body.theme-emerald {
+      --bg: #051a14;
+      --card: #0d2820;
+      --card-alt: #13392d;
+      --border: #1d4d3e;
+      --primary: #34d399;
+    }
+    body.theme-slate {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #334155;
+      --border: #475569;
+      --primary: #38bdf8;
+    }
+    body.theme-amethyst {
+      --bg: #130c22;
+      --card: #1f1438;
+      --card-alt: #2b1d4c;
+      --border: #402c6d;
+      --primary: #c084fc;
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0;
@@ -40,8 +64,62 @@
       line-height: 1.4;
       min-height: 100vh;
       overscroll-behavior-y: none;
+      transition: background 0.25s ease, color 0.25s ease;
     }
     body { padding-bottom: 84px; }
+
+    /* Startup Splash Screen */
+    #splash-screen {
+      position: fixed; inset: 0; z-index: 99999;
+      background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splash-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo-box {
+      width: 88px; height: 88px; border-radius: 24px;
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      display: grid; place-items: center;
+      font-size: 40px; font-weight: 900; color: #042f2e;
+      box-shadow: 0 0 32px rgba(34, 211, 238, 0.4);
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+    .splash-title {
+      margin-top: 18px; font-size: 24px; font-weight: 800; letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #22d3ee, #10b981);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .splash-sub { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(34, 211, 238, 0.35); }
+      50% { transform: scale(1.04); box-shadow: 0 0 42px rgba(16, 185, 129, 0.55); }
+    }
+
+    /* Onboarding Modal Overlay */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(7, 11, 22, 0.88);
+      backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; opacity: 0; visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .modal-overlay.open { opacity: 1; visibility: visible; }
+    .modal-content {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; max-width: 500px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 22px 20px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+      animation: modalSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalSlide {
+      from { transform: translateY(20px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
 
     /* Topbar */
     .topbar {
@@ -52,7 +130,7 @@
       padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .brand-icon {
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #06b6d4, #10b981);
@@ -69,6 +147,16 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600; color: var(--primary);
     }
+
+    /* Disease Protocol Banner */
+    .disease-banner {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .disease-banner strong { font-size: 12.5px; color: var(--primary); display: block; }
+    .disease-banner small { font-size: 11px; color: var(--muted); }
 
     /* Layout */
     .container { max-width: 640px; margin: 0 auto; padding: 14px; }
@@ -141,8 +229,8 @@
       text-decoration: none; user-select: none;
     }
     .btn:active { transform: scale(0.96); filter: brightness(1.15); }
-    .btn-primary { background: linear-gradient(135deg, #06b6d4, #0ea5e9); color: #042f2e; border: none; }
-    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #022c22; border: none; }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4, #0ea5e9); color: #042f2e; border: none; font-weight: 700; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #022c22; border: none; font-weight: 700; }
     .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #ffffff; border: none; }
     .btn-orange { background: linear-gradient(135deg, #f97316, #ea580c); color: #ffffff; border: none; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
@@ -225,7 +313,7 @@
     .online-box { background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(139, 92, 246, 0.4); border-radius: 12px; padding: 12px; margin-bottom: 12px; display: none; }
     .online-box.open { display: block; }
 
-    /* Home Workout & Calisthenics Section */
+    /* Home Workout Section */
     .hw-banner {
       background: linear-gradient(135deg, rgba(249, 115, 22, 0.16), rgba(234, 88, 12, 0.08));
       border: 1px solid rgba(251, 146, 60, 0.4);
@@ -247,6 +335,13 @@
     /* Charts */
     .chart-box { width: 100%; overflow-x: auto; }
     .chart-box svg { width: 100%; height: auto; display: block; }
+
+    /* Storage Choice Card */
+    .storage-card {
+      background: #0d1526; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .storage-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -270,7 +365,7 @@
       position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-20px);
       background: #10b981; color: #022c22; font-weight: 700; font-size: 13px;
       padding: 9px 16px; border-radius: 999px; opacity: 0; pointer-events: none;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); z-index: 100;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); z-index: 100000;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4); max-width: 90%; text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -289,16 +384,108 @@
       border-radius: 9px; font-weight: 600; font-size: 12px; cursor: pointer;
     }
     .mode-btn.active { background: var(--card-alt); color: var(--primary); }
+
+    /* Condition Selector Grid in Modal */
+    .condition-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .condition-card {
+      background: var(--card-alt); border: 2px solid var(--border); border-radius: 12px;
+      padding: 10px; cursor: pointer; text-align: left; transition: all 0.15s ease;
+    }
+    .condition-card.selected { border-color: var(--primary); background: rgba(34, 211, 238, 0.12); }
+    .condition-card strong { display: block; font-size: 12px; color: var(--text); }
+    .condition-card small { font-size: 10.5px; color: var(--muted); }
   </style>
 </head>
-<body>
+<body class="theme-default">
 
+  <!-- 1. STARTUP ANIMATION SPLASH SCREEN -->
+  <div id="splash-screen">
+    <div class="splash-logo-box">LT</div>
+    <div class="splash-title">LeanTrack</div>
+    <div class="splash-sub" id="splashSub">Clinical Nutrition & Hydration Suite</div>
+  </div>
+
+  <!-- 2. FIRST-TIME ONBOARDING & PROFILE MODAL -->
+  <div class="modal-overlay" id="onboardingModal">
+    <div class="modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0; font-size:18px; color:var(--text);" id="obTitle">👋 Welcome to LeanTrack</h2>
+          <small style="color:var(--muted);" id="obSub">Personalize your condition & health targets</small>
+        </div>
+        <button class="btn btn-sm" id="obCloseBtn" style="display:none; padding:4px 9px;" onclick="closeOnboardingModal()">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label id="lblObName">Your Name / Username</label>
+        <input type="text" id="obName" placeholder="e.g. Mukteswar" />
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label id="lblObDob">Date of Birth (DOB)</label>
+          <input type="date" id="obDob" onchange="updateObAgeDisplay()" />
+          <small id="obAgeText" style="color:var(--primary); font-size:11px; display:block; margin-top:2px;">Age: --</small>
+        </div>
+        <div class="form-group">
+          <label id="lblObGender">Gender</label>
+          <select id="obGender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label id="lblObHeight">Height (cm)</label>
+          <input type="number" id="obHeight" value="168" inputmode="numeric" />
+        </div>
+        <div class="form-group">
+          <label id="lblObWeight">Current Weight (kg)</label>
+          <input type="number" step="0.1" id="obWeight" value="45.0" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label id="lblObCondition">Specialized Health Condition / Focus</label>
+        <div class="condition-grid" id="obConditionGrid">
+          <div class="condition-card selected" data-cond="scd" onclick="selectObCondition('scd')">
+            <strong>🩸 Sickle Cell Disease</strong>
+            <small>Strict hydration pace, crisis flush & kidney ratio</small>
+          </div>
+          <div class="condition-card" data-cond="weight_gain" onclick="selectObCondition('weight_gain')">
+            <strong>🏋️ Weight Gain / Bulking</strong>
+            <small>Surplus calories, protein pacing & strength</small>
+          </div>
+          <div class="condition-card" data-cond="anemia" onclick="selectObCondition('anemia')">
+            <strong>🩺 Iron Deficiency / Anemia</strong>
+            <small>Iron & Vitamin C rich focus, fatigue tracking</small>
+          </div>
+          <div class="condition-card" data-cond="wellness" onclick="selectObCondition('wellness')">
+            <strong>💧 General Wellness</strong>
+            <small>Balanced RDA macros, 2.5L daily hydration</small>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" style="padding:12px; font-size:14px; margin-top:8px;" onclick="saveOnboardingProfile()" id="btnSaveOnboarding">
+        🚀 Save & Open LeanTrack
+      </button>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
   <header class="topbar">
-    <div class="brand">
+    <div class="brand" onclick="switchTab('settings')">
       <div class="brand-icon">LT</div>
       <div>
-        <h1>LeanTrack <span style="font-size:11px; color:var(--primary); font-weight:600;">v1.2</span></h1>
-        <small>PWA • 229 Indian Foods • Sickle Cell Pacing</small>
+        <h1 style="display:flex; align-items:center; gap:6px;">
+          <span id="topBrandName">LeanTrack</span>
+          <span style="font-size:10.5px; color:var(--primary); font-weight:700;" id="userBadgeTop">v2.0</span>
+        </h1>
+        <small id="userSubTop">Loading profile...</small>
       </div>
     </div>
     <div class="date-nav">
@@ -314,6 +501,15 @@
 
     <!-- TAB 1: TODAY DASHBOARD -->
     <section id="tab-today" class="tab-panel active">
+      <!-- Specialized Condition Alert Banner -->
+      <div class="disease-banner" id="todayDiseaseBanner">
+        <div>
+          <strong id="bannerCondTitle">🩸 Sickle Cell Protocol Active</strong>
+          <small id="bannerCondDesc">Priority #1: Keep blood cell viscosity low with constant fluid pacing.</small>
+        </div>
+        <button class="btn btn-sm" style="padding:3px 8px; font-size:11px;" onclick="switchTab('settings')">Configure</button>
+      </div>
+
       <div class="sync-pill" id="todaySyncBanner">
         <span id="todaySyncText">🔥 Home Workout synced!</span>
         <button class="btn btn-sm" style="padding:3px 8px; font-size:11px;" onclick="switchTab('workout')">Edit</button>
@@ -323,17 +519,17 @@
       <div class="card" style="border: 1px solid rgba(34, 211, 238, 0.4); background: linear-gradient(135deg, rgba(6,182,212,0.12), rgba(19,28,49,0.9));">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <div style="font-weight:700; font-size:13.5px; color:#a5f3fc;">⚡ 1-Tap Daily Routine Log</div>
-            <div style="font-size:11.5px; color:var(--muted);">3 Eggs, Chana, Apples, Dalimba, Rice+Dal, 3 Rotis & Milk</div>
+            <div style="font-weight:700; font-size:13.5px; color:#a5f3fc;" id="txtRoutineTitle">⚡ 1-Tap Daily Routine Log</div>
+            <div style="font-size:11.5px; color:var(--muted);" id="txtRoutineDesc">3 Eggs, Chana, Apples, Dalimba, Rice+Dal, 3 Rotis & Milk</div>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="logFullDailyRoutine()">+ Log All</button>
+          <button class="btn btn-primary btn-sm" onclick="logFullDailyRoutine()" id="btnLogRoutine">+ Log All</button>
         </div>
       </div>
 
       <!-- Rings -->
       <div class="card">
         <div class="card-title">
-          <span>Daily Targets</span>
+          <span id="txtDailyTargets">Daily Targets</span>
           <span id="hydroBadge" class="hydro-badge hydro-crit">● Low Fluid</span>
         </div>
         <div class="rings-grid">
@@ -345,7 +541,7 @@
               </svg>
               <div class="ring-val"><div id="valCal">0</div><span>kcal</span></div>
             </div>
-            <div class="ring-label">Calories</div>
+            <div class="ring-label" id="txtRingCal">Calories</div>
             <div class="ring-sub" id="subCal">/ 2200</div>
           </div>
 
@@ -357,7 +553,7 @@
               </svg>
               <div class="ring-val"><div id="valPro">0g</div><span>protein</span></div>
             </div>
-            <div class="ring-label">Protein</div>
+            <div class="ring-label" id="txtRingPro">Protein</div>
             <div class="ring-sub" id="subPro">/ 90g</div>
           </div>
 
@@ -369,16 +565,16 @@
               </svg>
               <div class="ring-val"><div id="valWat">0.0L</div><span>fluids</span></div>
             </div>
-            <div class="ring-label">Hydration</div>
+            <div class="ring-label" id="txtRingWat">Hydration</div>
             <div class="ring-sub" id="subWat">/ 3.0L</div>
           </div>
         </div>
       </div>
 
       <!-- Sickle Cell Hydration Pace & Kidney Ratio -->
-      <div class="card">
+      <div class="card" id="hydrationPaceCard">
         <div class="card-title">
-          <span>💧 Sickle Cell Hydration & Kidney Flush</span>
+          <span id="txtHydroPaceTitle">💧 Hydration Pace & Kidney Flush</span>
           <span id="kidneyRatioBadge" style="font-size:11px; font-weight:700; color:var(--primary);">Ratio: --</span>
         </div>
 
@@ -404,29 +600,29 @@
         </div>
         <div style="display:flex; gap:8px;">
           <input type="number" id="customWaterInput" placeholder="Custom ml (e.g. 350)" inputmode="numeric" />
-          <button class="btn" onclick="addCustomWater()">Add</button>
+          <button class="btn" onclick="addCustomWater()" id="btnAddWater">Add</button>
           <button class="btn btn-danger btn-sm" onclick="addWater(-250)">-250</button>
         </div>
       </div>
 
       <!-- Macros & Minerals -->
       <div class="card">
-        <div class="card-title"><span>Macros & Key Minerals</span></div>
+        <div class="card-title"><span id="txtMacroTitle">Macros & Key Minerals</span></div>
         <div class="micro-grid">
-          <div class="micro-box"><small>Carbs</small><strong id="valCarb">0 g</strong></div>
-          <div class="micro-box"><small>Healthy Fats</small><strong id="valFat">0 g</strong></div>
-          <div class="micro-box"><small>Fiber</small><strong id="valFib">0 g</strong></div>
-          <div class="micro-box"><small>Calcium</small><strong id="valCalc">0 mg</strong></div>
-          <div class="micro-box"><small>Iron</small><strong id="valIron">0 mg</strong></div>
-          <div class="micro-box"><small>Potassium</small><strong id="valPot">0 mg</strong></div>
+          <div class="micro-box"><small id="lblCarb">Carbs</small><strong id="valCarb">0 g</strong></div>
+          <div class="micro-box"><small id="lblFat">Healthy Fats</small><strong id="valFat">0 g</strong></div>
+          <div class="micro-box"><small id="lblFib">Fiber</small><strong id="valFib">0 g</strong></div>
+          <div class="micro-box"><small id="lblCalc">Calcium</small><strong id="valCalc">0 mg</strong></div>
+          <div class="micro-box"><small id="lblIron">Iron (Fe)</small><strong id="valIron">0 mg</strong></div>
+          <div class="micro-box"><small id="lblPot">Potassium</small><strong id="valPot">0 mg</strong></div>
         </div>
       </div>
 
       <!-- Logged Food Today -->
       <div class="card">
         <div class="card-title">
-          <span>Logged Meals Today</span>
-          <button class="btn btn-sm btn-primary" onclick="switchTab('food')">+ Search Food</button>
+          <span id="txtMealsLoggedToday">Logged Meals Today</span>
+          <button class="btn btn-sm btn-primary" onclick="switchTab('food')" id="btnSearchFoodToday">+ Search Food</button>
         </div>
         <div id="todayFoodList"></div>
       </div>
@@ -436,7 +632,7 @@
     <section id="tab-food" class="tab-panel">
       <div class="card">
         <div class="card-title">
-          <span>1. Meal & Portion</span>
+          <span id="txtMealPortion">1. Meal & Portion</span>
           <span id="libCount" style="font-size:11px; color:var(--primary);"></span>
         </div>
         <div class="chips" id="mealChips">
@@ -579,9 +775,9 @@
     <section id="tab-workout" class="tab-panel">
       <!-- Rest & Hydration Timer -->
       <div class="timer-widget">
-        <div style="font-size:12px; font-weight:700; color:var(--muted);">⏱️ CALISTHENICS REST & WATER TIMER</div>
+        <div style="font-size:12px; font-weight:700; color:var(--muted);" id="txtTimerTitle">⏱️ CALISTHENICS REST & WATER TIMER</div>
         <div class="timer-display" id="timerClock">00:00</div>
-        <div style="font-size:11px; color:#fdba74; margin-bottom:8px;">💡 Sip water during rest to keep sickle red blood cells hydrated!</div>
+        <div style="font-size:11px; color:#fdba74; margin-bottom:8px;" id="timerHint">💡 Sip water during rest to keep red blood cells flexible!</div>
         <div class="btn-row" style="justify-content:center;">
           <button class="btn btn-sm" onclick="startTimer(45)">45s</button>
           <button class="btn btn-sm btn-primary" onclick="startTimer(60)">60s</button>
@@ -705,8 +901,106 @@
       </div>
     </section>
 
-    <!-- TAB 4: PROGRESS & BMI -->
-    <section id="tab-progress" class="tab-panel">
+    <!-- TAB 4: SETTINGS, PROFILE, STORAGE & BMI -->
+    <section id="tab-settings" class="tab-panel">
+      <!-- User Profile Card -->
+      <div class="card" style="border:1px solid rgba(34, 211, 238, 0.4); background: linear-gradient(135deg, rgba(6,182,212,0.1), rgba(19,28,49,0.95));">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+          <div>
+            <div style="font-size:18px; font-weight:800; color:var(--text);" id="setProfileName">Mukteswar</div>
+            <div style="font-size:12px; color:var(--muted);" id="setProfileMeta">18 yrs • Male • Born: 2008-04-26</div>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="openOnboardingModal(true)">✏️ Edit Profile</button>
+        </div>
+        <div style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:8px; background:rgba(34, 211, 238, 0.15); border:1px solid rgba(34, 211, 238, 0.35);">
+          <span style="font-size:12px; font-weight:700; color:var(--primary);" id="setConditionBadge">🩸 Sickle Cell Disease</span>
+        </div>
+      </div>
+
+      <!-- Quick Disease Switcher -->
+      <div class="card">
+        <div class="card-title"><span>🩺 Switch Clinical Protocol</span></div>
+        <div class="condition-grid" id="settingsConditionGrid">
+          <div class="condition-card" data-cond="scd" onclick="switchCondition('scd')">
+            <strong>🩸 Sickle Cell</strong>
+            <small>Hydration & kidney flush focus</small>
+          </div>
+          <div class="condition-card" data-cond="weight_gain" onclick="switchCondition('weight_gain')">
+            <strong>🏋️ Weight Gain</strong>
+            <small>Surplus calories & protein focus</small>
+          </div>
+          <div class="condition-card" data-cond="anemia" onclick="switchCondition('anemia')">
+            <strong>🩺 Anemia Care</strong>
+            <small>Iron & Vitamin C rich focus</small>
+          </div>
+          <div class="condition-card" data-cond="wellness" onclick="switchCondition('wellness')">
+            <strong>💧 General</strong>
+            <small>Standard balanced wellness</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Storage System: Internal vs External -->
+      <div class="card">
+        <div class="card-title">
+          <span>💾 Storage & Offline Persistence</span>
+          <span style="font-size:11px; color:#34d399; font-weight:700;">🟢 Auto-Save Active</span>
+        </div>
+
+        <!-- Mode 1: Internal -->
+        <div class="storage-card">
+          <div class="storage-header">
+            <strong>1. Internal Device Storage (Default)</strong>
+            <span class="hydro-badge hydro-safe" style="font-size:10px;">⚡ Instant & Automatic</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); line-height:1.45;">
+            Every meal, glass of water, and workout is saved <strong>automatically</strong> to your phone's internal storage cache. You do <strong>not</strong> need to export/import daily. It stays saved even when closed!
+          </div>
+        </div>
+
+        <!-- Mode 2: External -->
+        <div class="storage-card">
+          <div class="storage-header">
+            <strong>2. External Storage & Backup Files</strong>
+            <span class="hydro-badge hydro-warn" style="font-size:10px;">📁 Device File / Cloud</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.45;">
+            Download a portable backup file to keep safe on your phone's memory card or Google Drive, or connect a direct device file.
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="directSaveToDeviceFile()">💾 Direct Device Save</button>
+            <button class="btn btn-sm" style="flex:1;" onclick="exportBackup()">⬇️ Export JSON</button>
+            <button class="btn btn-sm" style="flex:1;" onclick="document.getElementById('importFile').click()">⬆️ Import JSON</button>
+            <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme & Language -->
+      <div class="card">
+        <div class="card-title"><span>🎨 Appearance & Language</span></div>
+        <div class="form-grid">
+          <div>
+            <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">App Theme</label>
+            <select id="themeSelector" onchange="applyTheme(this.value)">
+              <option value="default">🌌 Midnight Cyan (Default)</option>
+              <option value="emerald">🌲 Emerald Oasis</option>
+              <option value="slate">🌑 Deep Obsidian Slate</option>
+              <option value="amethyst">🍇 Royal Amethyst</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">Language / ଭାଷା / भाषा</label>
+            <select id="langSelector" onchange="applyLanguage(this.value)">
+              <option value="en">English</option>
+              <option value="or">ଓଡ଼ିଆ (Odia)</option>
+              <option value="hi">हिंदी (Hindi)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- BMI & Weight Milestone -->
       <div class="card">
         <div class="card-title">
           <span>BMI & Weight Milestone</span>
@@ -746,10 +1040,10 @@
         <div class="chart-box" id="weeklyChart"></div>
       </div>
 
-      <!-- Settings & Backup -->
+      <!-- Target Nutrition Goals -->
       <div class="card">
         <details>
-          <summary>⚙️ Edit Targets & Backup Data</summary>
+          <summary>⚙️ Edit Calorie, Protein & Fluid Targets</summary>
           <div style="margin-top:12px;">
             <div class="form-grid">
               <div><label style="font-size:11px;color:var(--muted);">Base Calorie Goal (kcal)</label><input type="number" id="setCal" /></div>
@@ -757,12 +1051,7 @@
               <div><label style="font-size:11px;color:var(--muted);">Base Hydration Goal (ml)</label><input type="number" id="setWat" /></div>
               <div><label style="font-size:11px;color:var(--muted);">Height (cm)</label><input type="number" id="setHt" /></div>
             </div>
-            <button class="btn btn-primary btn-block" onclick="saveSettings()" style="margin-bottom:12px;">Update Goals</button>
-            <div class="btn-row">
-              <button class="btn" style="flex:1;" onclick="exportBackup()">⬇️ Export Backup</button>
-              <button class="btn" style="flex:1;" onclick="document.getElementById('importFile').click()">⬆️ Import Backup</button>
-              <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
-            </div>
+            <button class="btn btn-primary btn-block" onclick="saveSettingsGoals()">Update Goals</button>
           </div>
         </details>
       </div>
@@ -770,25 +1059,26 @@
 
   </main>
 
+  <!-- BOTTOM NAVIGATION (4 ITEMS) -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
-      <span class="ico">📊</span><span>Today</span>
+      <span class="ico">📊</span><span id="navTextToday">Today</span>
     </button>
     <button class="nav-btn" data-tab="food" onclick="switchTab('food')">
-      <span class="ico">🍛</span><span>Food</span>
+      <span class="ico">🍛</span><span id="navTextFood">Food</span>
     </button>
     <button class="nav-btn" data-tab="workout" onclick="switchTab('workout')">
-      <span class="ico">🏠</span><span>Workout</span>
+      <span class="ico">🏠</span><span id="navTextWorkout">Workout</span>
     </button>
-    <button class="nav-btn" data-tab="progress" onclick="switchTab('progress')">
-      <span class="ico">📈</span><span>BMI</span>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <span class="ico">⚙️</span><span id="navTextSettings">Settings</span>
     </button>
   </nav>
 
   <script>
     const STORAGE_KEY = 'leantrack_offline_v1';
 
-    // 229 Comprehensive Indian, Odia & Fast Foods A-Z (Retained)
+    // 229 Comprehensive Indian, Odia & Fast Foods A-Z (Preserved 100%)
     const DEFAULT_FOODS = [{"id": "almonds", "cat": "Daily", "name": "Almonds / Badam (1 handful / 15g)", "cal": 87, "pro": 3.2, "carb": 3.2, "fat": 7.5, "fib": 1.9, "calc": 40, "iron": 0.6, "pot": 110, "fluid": 0, "tags": "badam nuts dryfruit"}, {"id": "aloo_bharta", "cat": "Curries", "name": "Aloo Bharta / Chakata (1 bowl / 120g)", "cal": 145, "pro": 2.5, "carb": 24.0, "fat": 4.5, "fib": 2.5, "calc": 18, "iron": 1.0, "pot": 420, "fluid": 0, "tags": "mashed potato odia"}, {"id": "aloo_chop", "cat": "FastFood", "name": "Aloo Chop / Bread Pakoda (2 pieces)", "cal": 220, "pro": 4.5, "carb": 26.0, "fat": 11.0, "fib": 2.2, "calc": 22, "iron": 1.1, "pot": 240, "fluid": 0, "tags": "pakora odia snack"}, {"id": "aloo_dum", "cat": "Curries", "name": "Aloo Dum / Dum Aloo (1 bowl / 150g)", "cal": 205, "pro": 3.5, "carb": 26.0, "fat": 9.5, "fib": 3.0, "calc": 30, "iron": 1.2, "pot": 410, "fluid": 0, "tags": "potato curry"}, {"id": "aloo_gobhi", "cat": "Curries", "name": "Aloo Gobhi / Mixed Veg Sabzi (1 bowl / 150g)", "cal": 155, "pro": 3.8, "carb": 20.0, "fat": 6.5, "fib": 4.0, "calc": 40, "iron": 1.3, "pot": 390, "fluid": 0, "tags": "cauliflower tarkari"}, {"id": "aloo_matar", "cat": "Curries", "name": "Aloo Matar Curry (1 bowl / 150g)", "cal": 165, "pro": 4.8, "carb": 22.0, "fat": 6.0, "fib": 4.2, "calc": 35, "iron": 1.5, "pot": 360, "fluid": 0, "tags": "peas potato curry"}, {"id": "aloo_paratha", "cat": "Staples", "name": "Aloo Paratha (1 medium)", "cal": 240, "pro": 5.0, "carb": 36.0, "fat": 8.5, "fib": 3.5, "calc": 25, "iron": 1.6, "pot": 260, "fluid": 0, "tags": "stuffed flatbread"}, {"id": "aloo_parwal", "cat": "Curries", "name": "Aloo Potala / Parwal Rasa (1 bowl / 150g)", "cal": 150, "pro": 3.0, "carb": 19.0, "fat": 6.5, "fib": 3.2, "calc": 32, "iron": 1.1, "pot": 350, "fluid": 0, "tags": "potala odia curry"}, {"id": "aloo_tikki_chaat", "cat": "FastFood", "name": "Aloo Tikki Chaat (1 plate)", "cal": 320, "pro": 7.0, "carb": 44.0, "fat": 13.0, "fib": 4.0, "calc": 65, "iron": 1.8, "pot": 360, "fluid": 0, "tags": "street chaat"}, {"id": "aloo_boiled", "cat": "Curries", "name": "Aloo — Boiled Potato (1 medium / 100g)", "cal": 87, "pro": 1.9, "carb": 20.0, "fat": 0.1, "fib": 1.8, "calc": 10, "iron": 0.3, "pot": 379, "fluid": 0, "tags": "potato alu"}, {"id": "amla", "cat": "FruitsDairy", "name": "Amla / Indian Gooseberry (2 pieces / 50g)", "cal": 22, "pro": 0.4, "carb": 5.0, "fat": 0.2, "fib": 2.2, "calc": 25, "iron": 0.6, "pot": 100, "fluid": 0, "tags": "vitamin c"}, {"id": "appam", "cat": "Staples", "name": "Appam (1 medium)", "cal": 115, "pro": 2.0, "carb": 22.0, "fat": 1.8, "fib": 0.8, "calc": 12, "iron": 0.5, "pot": 60, "fluid": 0, "tags": "south indian"}, {"id": "apple", "cat": "Daily", "name": "Apple (1 medium / 100g)", "cal": 52, "pro": 0.3, "carb": 14.0, "fat": 0.2, "fib": 2.4, "calc": 6, "iron": 0.1, "pot": 107, "fluid": 0, "tags": "seb seu fruit"}, {"id": "baingan_bharta", "cat": "Curries", "name": "Baingan Bharta / Poda (1 bowl / 120g)", "cal": 115, "pro": 2.0, "carb": 12.0, "fat": 6.5, "fib": 3.8, "calc": 25, "iron": 0.8, "pot": 290, "fluid": 0, "tags": "brinjal baigana"}, {"id": "bajra_roti", "cat": "Staples", "name": "Bajra / Jowar Roti (1 medium)", "cal": 110, "pro": 3.2, "carb": 21.0, "fat": 1.2, "fib": 3.0, "calc": 15, "iron": 2.2, "pot": 120, "fluid": 0, "tags": "millet bhakri"}, {"id": "banana", "cat": "Daily", "name": "Banana / Kadali (1 medium)", "cal": 105, "pro": 1.3, "carb": 27.0, "fat": 0.3, "fib": 3.1, "calc": 6, "iron": 0.3, "pot": 422, "fluid": 0, "tags": "kela kadali fruit"}, {"id": "banana_shake", "cat": "DrinksSweets", "name": "Banana Milkshake (1 banana + 250ml milk)", "cal": 260, "pro": 9.5, "carb": 40.0, "fat": 7.8, "fib": 3.1, "calc": 296, "iron": 0.5, "pot": 762, "fluid": 250, "tags": "weight gain shake"}, {"id": "bara_vada", "cat": "FastFood", "name": "Bara / Medu Vada (1 piece)", "cal": 145, "pro": 4.2, "carb": 16.0, "fat": 7.0, "fib": 1.5, "calc": 22, "iron": 1.0, "pot": 140, "fluid": 0, "tags": "odia bara ghugni"}, {"id": "besan_chilla", "cat": "Staples", "name": "Besan Chilla (1 medium)", "cal": 145, "pro": 6.5, "carb": 18.0, "fat": 5.0, "fib": 3.5, "calc": 30, "iron": 1.8, "pot": 240, "fluid": 0, "tags": "gram flour pancake"}, {"id": "bhatura", "cat": "Staples", "name": "Bhatura (1 piece)", "cal": 285, "pro": 6.0, "carb": 38.0, "fat": 12.0, "fib": 1.5, "calc": 25, "iron": 1.4, "pot": 85, "fluid": 0, "tags": "chole bhature"}, {"id": "bhelpuri", "cat": "FastFood", "name": "Bhelpuri / Jhalmuri (1 plate / 100g)", "cal": 215, "pro": 5.0, "carb": 35.0, "fat": 6.5, "fib": 3.0, "calc": 30, "iron": 1.6, "pot": 210, "fluid": 0, "tags": "mudhi mixture street"}, {"id": "bhindi_masala", "cat": "Curries", "name": "Bhindi Masala / Bhaja (1 bowl / 100g)", "cal": 105, "pro": 2.5, "carb": 11.0, "fat": 5.8, "fib": 3.5, "calc": 85, "iron": 0.9, "pot": 300, "fluid": 0, "tags": "okra ladyfinger bhendi"}, {"id": "biscuit_cream", "cat": "DrinksSweets", "name": "Biscuits — Oreo / Bourbon Cream (3 pieces)", "cal": 150, "pro": 1.8, "carb": 21.0, "fat": 6.5, "fib": 0.6, "calc": 12, "iron": 0.7, "pot": 55, "fluid": 0, "tags": "cookie snack"}, {"id": "biscuit_parleg", "cat": "DrinksSweets", "name": "Biscuits — Parle-G / Marie (4 pieces / 25g)", "cal": 115, "pro": 1.8, "carb": 19.0, "fat": 3.5, "fib": 0.5, "calc": 10, "iron": 0.5, "pot": 35, "fluid": 0, "tags": "tea biscuit"}, {"id": "black_coffee", "cat": "DrinksSweets", "name": "Black Coffee / Green Tea (1 cup / 150ml)", "cal": 5, "pro": 0.2, "carb": 0.5, "fat": 0.0, "fib": 0.0, "calc": 5, "iron": 0.0, "pot": 70, "fluid": 150, "tags": "preworkout caffeine"}, {"id": "bread_brown", "cat": "Staples", "name": "Bread — Brown / Whole Wheat (2 slices)", "cal": 140, "pro": 5.5, "carb": 26.0, "fat": 1.8, "fib": 3.2, "calc": 45, "iron": 1.5, "pot": 120, "fluid": 0, "tags": "toast atta bread"}, {"id": "bread_white", "cat": "Staples", "name": "Bread — White (2 slices)", "cal": 145, "pro": 4.5, "carb": 28.0, "fat": 1.5, "fib": 1.2, "calc": 40, "iron": 1.2, "pot": 60, "fluid": 0, "tags": "paoruti toast"}, {"id": "brown_rice", "cat": "Staples", "name": "Brown Rice — Cooked (1 cup / 150g)", "cal": 180, "pro": 4.0, "carb": 38.0, "fat": 1.4, "fib": 2.6, "calc": 15, "iron": 0.8, "pot": 120, "fluid": 0, "tags": "whole grain rice"}, {"id": "burger_chicken", "cat": "FastFood", "name": "Burger — Chicken (1 regular)", "cal": 385, "pro": 18.0, "carb": 39.0, "fat": 17.0, "fib": 2.2, "calc": 95, "iron": 2.2, "pot": 290, "fluid": 0, "tags": "mcchicken kfc fastfood"}, {"id": "burger_veg", "cat": "FastFood", "name": "Burger — Veg Aloo Tikki (1 regular)", "cal": 335, "pro": 8.5, "carb": 45.0, "fat": 13.5, "fib": 3.2, "calc": 85, "iron": 2.0, "pot": 260, "fluid": 0, "tags": "mcaloo fastfood"}, {"id": "butter_tsp", "cat": "Staples", "name": "Butter (1 tsp / 5g)", "cal": 36, "pro": 0.0, "carb": 0.0, "fat": 4.1, "fib": 0.0, "calc": 1, "iron": 0.0, "pot": 1, "fluid": 0, "tags": "makhan amul"}, {"id": "butter_chicken", "cat": "Protein", "name": "Butter Chicken (1 bowl / 150g)", "cal": 295, "pro": 20.0, "carb": 9.0, "fat": 20.0, "fib": 1.2, "calc": 55, "iron": 1.5, "pot": 310, "fluid": 0, "tags": "murgh makhani nonveg"}, {"id": "butter_naan", "cat": "Staples", "name": "Butter Naan (1 piece)", "cal": 260, "pro": 7.5, "carb": 44.0, "fat": 6.0, "fib": 2.0, "calc": 50, "iron": 2.0, "pot": 110, "fluid": 0, "tags": "tandoori naan"}, {"id": "cabbage_sabzi", "cat": "Curries", "name": "Cabbage / Bandhakobi Bhaja (1 bowl / 120g)", "cal": 95, "pro": 2.2, "carb": 11.0, "fat": 4.5, "fib": 3.0, "calc": 55, "iron": 0.8, "pot": 250, "fluid": 0, "tags": "patta gobhi"}, {"id": "cake_slice", "cat": "DrinksSweets", "name": "Cake — Pastry / Chocolate Slice (1 piece / 60g)", "cal": 230, "pro": 3.2, "carb": 31.0, "fat": 10.5, "fib": 0.8, "calc": 35, "iron": 0.9, "pot": 85, "fluid": 0, "tags": "bakery dessert"}, {"id": "cashews", "cat": "FruitsDairy", "name": "Cashews / Kaju (10 pieces / 15g)", "cal": 85, "pro": 2.7, "carb": 4.5, "fat": 6.6, "fib": 0.5, "calc": 6, "iron": 1.0, "pot": 100, "fluid": 0, "tags": "kaju dryfruit"}, {"id": "chaas", "cat": "DrinksSweets", "name": "Chaas / Buttermilk / Ghola Dahi (250ml)", "cal": 60, "pro": 3.0, "carb": 5.0, "fat": 3.0, "fib": 0.0, "calc": 110, "iron": 0.1, "pot": 150, "fluid": 240, "tags": "mattha hydration"}, {"id": "chai_milk", "cat": "DrinksSweets", "name": "Chai — Milk Tea with Sugar (1 cup / 120ml)", "cal": 75, "pro": 2.0, "carb": 11.0, "fat": 2.5, "fib": 0.0, "calc": 60, "iron": 0.1, "pot": 90, "fluid": 120, "tags": "tea cha"}, {"id": "chakuli_pitha", "cat": "Staples", "name": "Chakuli Pitha — Odia Pancake (1 piece)", "cal": 115, "pro": 3.0, "carb": 21.0, "fat": 2.0, "fib": 1.0, "calc": 15, "iron": 0.6, "pot": 70, "fluid": 0, "tags": "odia breakfast"}, {"id": "chana_soaked", "cat": "Protein", "name": "Chana — Soaked Kala Chana (1 bowl / 100g)", "cal": 164, "pro": 8.9, "carb": 27.0, "fat": 2.6, "fib": 7.6, "calc": 49, "iron": 2.9, "pot": 291, "fluid": 0, "tags": "black gram chickpea"}, {"id": "chapati", "cat": "Daily", "name": "Chapati / Whole Wheat Roti (1 medium)", "cal": 90, "pro": 3.0, "carb": 18.0, "fat": 0.5, "fib": 2.5, "calc": 15, "iron": 1.2, "pot": 90, "fluid": 0, "tags": "roti phulka ruti atta"}, {"id": "cheese_sandwich", "cat": "FastFood", "name": "Cheese Grilled Sandwich (1 full)", "cal": 315, "pro": 11.5, "carb": 34.0, "fat": 14.5, "fib": 2.5, "calc": 185, "iron": 1.5, "pot": 180, "fluid": 0, "tags": "veg cheese toast"}, {"id": "cheese_slice", "cat": "FruitsDairy", "name": "Cheese Slice / Cube (1 piece / 20g)", "cal": 65, "pro": 3.8, "carb": 0.8, "fat": 5.2, "fib": 0.0, "calc": 120, "iron": 0.1, "pot": 25, "fluid": 0, "tags": "amul cheese"}, {"id": "chhena_poda", "cat": "DrinksSweets", "name": "Chhena Poda — Odia Sweet (1 piece / 60g)", "cal": 185, "pro": 5.5, "carb": 26.0, "fat": 6.5, "fib": 0.0, "calc": 140, "iron": 0.2, "pot": 75, "fluid": 0, "tags": "odia dessert mithai"}, {"id": "chia_flax", "cat": "FruitsDairy", "name": "Chia / Flax Seeds (1 tbsp / 12g)", "cal": 60, "pro": 2.2, "carb": 4.5, "fat": 4.0, "fib": 3.8, "calc": 65, "iron": 0.9, "pot": 65, "fluid": 0, "tags": "omega seeds"}, {"id": "chicken_biryani", "cat": "Staples", "name": "Chicken Biryani (1 plate / 300g)", "cal": 490, "pro": 24.0, "carb": 58.0, "fat": 18.0, "fib": 2.5, "calc": 60, "iron": 2.4, "pot": 420, "fluid": 0, "tags": "hyderabadi dum biryani"}, {"id": "chicken_breast", "cat": "Protein", "name": "Chicken Breast — Plain Cooked (100g)", "cal": 165, "pro": 31.0, "carb": 0.0, "fat": 3.6, "fib": 0.0, "calc": 15, "iron": 1.0, "pot": 256, "fluid": 0, "tags": "lean poultry kukuda"}, {"id": "chicken_curry_desi", "cat": "Protein", "name": "Chicken Curry — Desi Style (100g)", "cal": 185, "pro": 24.0, "carb": 2.0, "fat": 8.5, "fib": 0.4, "calc": 20, "iron": 1.3, "pot": 240, "fluid": 0, "tags": "kukuda tarkari nonveg"}, {"id": "chicken_kassa", "cat": "Protein", "name": "Chicken Kassa — Odia Style (150g)", "cal": 280, "pro": 28.0, "carb": 7.0, "fat": 15.0, "fib": 1.2, "calc": 35, "iron": 1.8, "pot": 360, "fluid": 0, "tags": "kukuda kasa nonveg"}, {"id": "chicken_roll", "cat": "FastFood", "name": "Chicken Kathi Roll (1 roll)", "cal": 410, "pro": 20.0, "carb": 42.0, "fat": 18.0, "fib": 2.5, "calc": 55, "iron": 2.2, "pot": 310, "fluid": 0, "tags": "egg chicken roll wrap"}, {"id": "chicken_keema", "cat": "Protein", "name": "Chicken Keema (1 bowl / 150g)", "cal": 250, "pro": 24.0, "carb": 5.0, "fat": 14.5, "fib": 1.0, "calc": 30, "iron": 1.7, "pot": 320, "fluid": 0, "tags": "minced chicken"}, {"id": "chicken_leg", "cat": "Protein", "name": "Chicken Leg / Drumstick Roasted (1 piece / 100g)", "cal": 190, "pro": 24.0, "carb": 0.5, "fat": 10.0, "fib": 0.0, "calc": 15, "iron": 1.2, "pot": 240, "fluid": 0, "tags": "tangdi tangri"}, {"id": "chicken_liver", "cat": "Protein", "name": "Chicken Liver Fry / Kaleji (100g)", "cal": 175, "pro": 24.0, "carb": 2.5, "fat": 7.5, "fib": 0.0, "calc": 15, "iron": 9.5, "pot": 260, "fluid": 0, "tags": "kaleji iron rich"}, {"id": "chicken_lollipop", "cat": "FastFood", "name": "Chicken Lollipop / Wings Fried (3 pieces)", "cal": 310, "pro": 21.0, "carb": 12.0, "fat": 20.0, "fib": 0.5, "calc": 25, "iron": 1.4, "pot": 240, "fluid": 0, "tags": "starter chinese"}, {"id": "chicken_nuggets", "cat": "FastFood", "name": "Chicken Nuggets (6 pieces / 100g)", "cal": 295, "pro": 15.0, "carb": 18.0, "fat": 18.0, "fib": 0.8, "calc": 20, "iron": 1.0, "pot": 230, "fluid": 0, "tags": "kfc mcdonalds"}, {"id": "chicken_pakoda", "cat": "FastFood", "name": "Chicken Pakoda (100g / 5-6 pieces)", "cal": 275, "pro": 19.0, "carb": 11.0, "fat": 17.0, "fib": 0.8, "calc": 25, "iron": 1.3, "pot": 250, "fluid": 0, "tags": "street fried chicken"}, {"id": "chicken_popcorn", "cat": "FastFood", "name": "Chicken Popcorn / KFC Fried Strips (100g)", "cal": 320, "pro": 19.0, "carb": 17.0, "fat": 19.5, "fib": 0.8, "calc": 25, "iron": 1.2, "pot": 260, "fluid": 0, "tags": "crispy fried chicken"}, {"id": "chicken_shawarma", "cat": "FastFood", "name": "Chicken Shawarma Roll (1 regular)", "cal": 395, "pro": 22.0, "carb": 36.0, "fat": 18.0, "fib": 2.5, "calc": 65, "iron": 2.0, "pot": 340, "fluid": 0, "tags": "arabian wrap"}, {"id": "chicken_tikka", "cat": "Protein", "name": "Chicken Tikka / Tandoori (100g)", "cal": 180, "pro": 26.0, "carb": 3.5, "fat": 6.5, "fib": 0.4, "calc": 40, "iron": 1.2, "pot": 290, "fluid": 0, "tags": "grilled kebab"}, {"id": "chikki", "cat": "DrinksSweets", "name": "Chikki — Peanut / Badam Patti (1 piece / 30g)", "cal": 155, "pro": 4.5, "carb": 16.0, "fat": 8.0, "fib": 1.5, "calc": 22, "iron": 1.1, "pot": 120, "fluid": 0, "tags": "gajak energy bar"}, {"id": "chikoo", "cat": "FruitsDairy", "name": "Chikoo / Sapota (1 medium / 100g)", "cal": 83, "pro": 0.4, "carb": 20.0, "fat": 1.1, "fib": 5.3, "calc": 21, "iron": 0.8, "pot": 193, "fluid": 0, "tags": "sapeta fruit"}, {"id": "chilli_chicken", "cat": "FastFood", "name": "Chilli Chicken (1 half plate / 150g)", "cal": 290, "pro": 22.0, "carb": 16.0, "fat": 15.5, "fib": 1.5, "calc": 35, "iron": 1.6, "pot": 320, "fluid": 0, "tags": "indo chinese"}, {"id": "chilli_paneer", "cat": "FastFood", "name": "Chilli Paneer (1 half plate / 150g)", "cal": 325, "pro": 14.0, "carb": 18.0, "fat": 22.0, "fib": 2.0, "calc": 260, "iron": 1.0, "pot": 240, "fluid": 0, "tags": "indo chinese"}, {"id": "chips_lays", "cat": "FastFood", "name": "Chips — Potato Lays / Kurkure (1 small pack / 30g)", "cal": 160, "pro": 2.0, "carb": 16.5, "fat": 9.8, "fib": 1.2, "calc": 10, "iron": 0.5, "pot": 280, "fluid": 0, "tags": "namkeen packet snack"}, {"id": "chocolate_milk", "cat": "DrinksSweets", "name": "Chocolate — Dairy Milk / 5 Star (1 small bar / 25g)", "cal": 135, "pro": 1.8, "carb": 15.0, "fat": 7.5, "fib": 0.5, "calc": 45, "iron": 0.4, "pot": 95, "fluid": 0, "tags": "cadbury sweet"}, {"id": "chana_masala", "cat": "Curries", "name": "Chole / Chana Masala / Ghugni (1 bowl / 150g)", "cal": 215, "pro": 9.0, "carb": 30.0, "fat": 6.5, "fib": 6.0, "calc": 65, "iron": 2.9, "pot": 390, "fluid": 0, "tags": "chickpea curry"}, {"id": "chole_bhature", "cat": "FastFood", "name": "Chole Bhature (1 plate — 2 bhature + chole)", "cal": 680, "pro": 18.0, "carb": 88.0, "fat": 28.0, "fib": 7.5, "calc": 95, "iron": 4.5, "pot": 490, "fluid": 0, "tags": "punjabi street"}, {"id": "chowmein_chicken", "cat": "FastFood", "name": "Chowmein / Hakka Noodles — Chicken (1 plate / 220g)", "cal": 395, "pro": 16.5, "carb": 50.0, "fat": 14.0, "fib": 3.0, "calc": 40, "iron": 2.1, "pot": 290, "fluid": 0, "tags": "chinese noodles"}, {"id": "chowmein_veg", "cat": "FastFood", "name": "Chowmein / Hakka Noodles — Veg / Egg (1 plate / 200g)", "cal": 345, "pro": 9.5, "carb": 49.0, "fat": 12.5, "fib": 3.2, "calc": 38, "iron": 1.9, "pot": 220, "fluid": 0, "tags": "street noodles"}, {"id": "chuda_dahi", "cat": "Staples", "name": "Chuda Dahi / Poha with Curd & Banana (1 bowl)", "cal": 295, "pro": 7.5, "carb": 54.0, "fat": 5.0, "fib": 3.0, "calc": 130, "iron": 2.0, "pot": 380, "fluid": 50, "tags": "dahi chuda odia breakfast"}, {"id": "coconut_chutney", "cat": "Curries", "name": "Coconut Chutney (2 tbsp / 30g)", "cal": 75, "pro": 1.5, "carb": 4.0, "fat": 6.0, "fib": 1.8, "calc": 12, "iron": 0.5, "pot": 110, "fluid": 0, "tags": "nariyal chutney"}, {"id": "coconut_malai", "cat": "FruitsDairy", "name": "Coconut Malai — Tender (50g)", "cal": 110, "pro": 1.5, "carb": 7.0, "fat": 9.0, "fib": 3.0, "calc": 10, "iron": 0.8, "pot": 220, "fluid": 0, "tags": "paida malai"}, {"id": "coconut_water", "cat": "Daily", "name": "Coconut Water / Paida (1 glass / 250ml)", "cal": 50, "pro": 1.5, "carb": 9.5, "fat": 0.5, "fib": 2.5, "calc": 60, "iron": 0.7, "pot": 600, "fluid": 250, "tags": "nariyal pani paida hydration"}, {"id": "coffee_hot", "cat": "DrinksSweets", "name": "Coffee — Hot Milk Coffee (1 cup / 150ml)", "cal": 95, "pro": 3.2, "carb": 12.0, "fat": 3.5, "fib": 0.0, "calc": 100, "iron": 0.1, "pot": 150, "fluid": 150, "tags": "nescafe"}, {"id": "coffee_cold", "cat": "DrinksSweets", "name": "Cold Coffee with Milk & Sugar (1 glass / 250ml)", "cal": 210, "pro": 6.5, "carb": 28.0, "fat": 7.5, "fib": 0.0, "calc": 210, "iron": 0.2, "pot": 290, "fluid": 240, "tags": "cafe drink"}, {"id": "cola_softdrink", "cat": "DrinksSweets", "name": "Cold Drink — Coke / Pepsi / Sprite (250ml)", "cal": 105, "pro": 0.0, "carb": 26.0, "fat": 0.0, "fib": 0.0, "calc": 5, "iron": 0.0, "pot": 5, "fluid": 240, "tags": "soda thumbsup"}, {"id": "cornflakes_milk", "cat": "Staples", "name": "Cornflakes with Milk (1 bowl)", "cal": 230, "pro": 8.5, "carb": 36.0, "fat": 5.5, "fib": 1.2, "calc": 220, "iron": 3.0, "pot": 280, "fluid": 180, "tags": "cereal breakfast"}, {"id": "crab_curry", "cat": "Protein", "name": "Crab Curry / Kankada Jhola (100g)", "cal": 145, "pro": 17.5, "carb": 3.5, "fat": 6.5, "fib": 0.4, "calc": 85, "iron": 1.2, "pot": 250, "fluid": 0, "tags": "kankada seafood"}, {"id": "curd_rice", "cat": "Staples", "name": "Curd Rice / Dahi Bhata (1 bowl / 200g)", "cal": 240, "pro": 6.5, "carb": 42.0, "fat": 4.5, "fib": 1.0, "calc": 140, "iron": 1.2, "pot": 210, "fluid": 60, "tags": "dahi chawal"}, {"id": "dabeli", "cat": "FastFood", "name": "Dabeli — Kutchi (1 piece)", "cal": 265, "pro": 6.0, "carb": 38.0, "fat": 10.0, "fib": 3.0, "calc": 35, "iron": 1.6, "pot": 210, "fluid": 0, "tags": "gujarati pav"}, {"id": "dahi_curd", "cat": "FruitsDairy", "name": "Dahi / Curd — Plain (1 bowl / 100g)", "cal": 65, "pro": 3.5, "carb": 4.7, "fat": 3.5, "fib": 0.0, "calc": 120, "iron": 0.1, "pot": 150, "fluid": 50, "tags": "yogurt dahi"}, {"id": "dahi_puri", "cat": "FastFood", "name": "Dahi Puri / Sev Puri (1 plate / 6 pieces)", "cal": 285, "pro": 6.5, "carb": 42.0, "fat": 10.0, "fib": 3.5, "calc": 85, "iron": 1.5, "pot": 240, "fluid": 0, "tags": "chaat street"}, {"id": "dahibara_aloodum", "cat": "FastFood", "name": "Dahibara Aloodum — Odia Special (1 plate)", "cal": 365, "pro": 10.5, "carb": 48.0, "fat": 14.5, "fib": 4.5, "calc": 125, "iron": 2.2, "pot": 410, "fluid": 60, "tags": "cuttack dahi bara ghugni"}, {"id": "dal_fry", "cat": "Curries", "name": "Dal Fry / Tadka (1 bowl / 150g)", "cal": 180, "pro": 8.5, "carb": 23.0, "fat": 6.0, "fib": 4.2, "calc": 35, "iron": 2.2, "pot": 310, "fluid": 0, "tags": "yellow dal"}, {"id": "dal_makhani", "cat": "Curries", "name": "Dal Makhani (1 bowl / 150g)", "cal": 230, "pro": 8.5, "carb": 24.0, "fat": 11.0, "fib": 5.0, "calc": 70, "iron": 2.5, "pot": 350, "fluid": 0, "tags": "black lentil butter dal"}, {"id": "dal_daily", "cat": "Daily", "name": "Dal — Toor / Moong Cooked (1 bowl / 150g)", "cal": 150, "pro": 8.0, "carb": 22.0, "fat": 3.0, "fib": 4.0, "calc": 30, "iron": 2.0, "pot": 300, "fluid": 0, "tags": "dali arhar harad lentil"}, {"id": "daliya", "cat": "Staples", "name": "Daliya / Broken Wheat Porridge (1 bowl / 180g)", "cal": 165, "pro": 5.0, "carb": 31.0, "fat": 2.0, "fib": 4.5, "calc": 25, "iron": 1.6, "pot": 170, "fluid": 0, "tags": "lapsi cracked wheat"}, {"id": "dalma", "cat": "Curries", "name": "Dalma — Odia Dal & Veggies (1 bowl / 200g)", "cal": 185, "pro": 9.5, "carb": 27.0, "fat": 4.5, "fib": 5.5, "calc": 55, "iron": 2.6, "pot": 480, "fluid": 0, "tags": "odia special lentil"}, {"id": "dark_chocolate", "cat": "DrinksSweets", "name": "Dark Chocolate 70% (2 squares / 20g)", "cal": 115, "pro": 1.5, "carb": 9.5, "fat": 8.0, "fib": 2.0, "calc": 14, "iron": 1.8, "pot": 135, "fluid": 0, "tags": "cocoa"}, {"id": "dates", "cat": "FruitsDairy", "name": "Dates / Khajoor (3 pieces / 25g)", "cal": 70, "pro": 0.6, "carb": 18.5, "fat": 0.1, "fib": 2.0, "calc": 16, "iron": 0.3, "pot": 170, "fluid": 0, "tags": "khajuri dryfruit"}, {"id": "dhokla", "cat": "FastFood", "name": "Dhokla — Khaman (3 pieces / 100g)", "cal": 160, "pro": 5.5, "carb": 25.0, "fat": 4.2, "fib": 2.5, "calc": 28, "iron": 1.4, "pot": 165, "fluid": 0, "tags": "gujarati steamed"}, {"id": "dosa_masala", "cat": "Staples", "name": "Dosa — Masala (1 medium)", "cal": 280, "pro": 6.5, "carb": 44.0, "fat": 8.5, "fib": 2.8, "calc": 35, "iron": 1.5, "pot": 290, "fluid": 0, "tags": "south indian"}, {"id": "dosa_plain", "cat": "Staples", "name": "Dosa — Plain (1 medium)", "cal": 145, "pro": 3.8, "carb": 26.0, "fat": 3.0, "fib": 1.0, "calc": 18, "iron": 0.8, "pot": 80, "fluid": 0, "tags": "south indian"}, {"id": "egg_bhurji", "cat": "Protein", "name": "Egg Bhurji (2 eggs)", "cal": 225, "pro": 13.5, "carb": 4.0, "fat": 17.0, "fib": 0.8, "calc": 65, "iron": 2.0, "pot": 190, "fluid": 0, "tags": "anda bhurji scrambled"}, {"id": "egg_biryani", "cat": "Staples", "name": "Egg Biryani (1 plate / 280g)", "cal": 440, "pro": 16.0, "carb": 58.0, "fat": 15.5, "fib": 2.5, "calc": 65, "iron": 2.5, "pot": 350, "fluid": 0, "tags": "anda biryani"}, {"id": "egg_curry", "cat": "Protein", "name": "Egg Curry (2 eggs with gravy)", "cal": 290, "pro": 14.5, "carb": 9.0, "fat": 21.0, "fib": 1.5, "calc": 75, "iron": 2.4, "pot": 310, "fluid": 0, "tags": "anda tarkari"}, {"id": "egg_poached", "cat": "Protein", "name": "Egg Half-Fry / Sunny Side Up (2 eggs)", "cal": 195, "pro": 12.6, "carb": 1.0, "fat": 15.0, "fib": 0.0, "calc": 56, "iron": 1.8, "pot": 140, "fluid": 0, "tags": "pouch half fry"}, {"id": "egg_omelette", "cat": "Protein", "name": "Egg Masala Omelette (2 eggs)", "cal": 210, "pro": 13.0, "carb": 2.5, "fat": 16.0, "fib": 0.5, "calc": 60, "iron": 1.9, "pot": 160, "fluid": 0, "tags": "omlet anda"}, {"id": "egg_roll", "cat": "FastFood", "name": "Egg Roll (1 single egg roll)", "cal": 340, "pro": 11.0, "carb": 38.0, "fat": 16.0, "fib": 2.2, "calc": 45, "iron": 2.0, "pot": 190, "fluid": 0, "tags": "kolkata roll wrap"}, {"id": "egg_white", "cat": "Protein", "name": "Egg White — Boiled (1 large)", "cal": 17, "pro": 3.6, "carb": 0.2, "fat": 0.1, "fib": 0.0, "calc": 2, "iron": 0.0, "pot": 54, "fluid": 0, "tags": "anda safed"}, {"id": "egg_boiled", "cat": "Daily", "name": "Egg — Whole Boiled (1 large)", "cal": 72, "pro": 6.3, "carb": 0.4, "fat": 5.0, "fib": 0.0, "calc": 28, "iron": 0.9, "pot": 69, "fluid": 0, "tags": "anda dimba protein"}, {"id": "fish_besara", "cat": "Protein", "name": "Fish Besara — Odia Mustard Fish (120g)", "cal": 215, "pro": 21.0, "carb": 4.0, "fat": 12.5, "fib": 1.0, "calc": 65, "iron": 1.3, "pot": 330, "fluid": 0, "tags": "macha besara rohu"}, {"id": "fish_curry", "cat": "Protein", "name": "Fish Curry — Rohu / Katla (100g)", "cal": 160, "pro": 20.0, "carb": 2.0, "fat": 7.5, "fib": 0.4, "calc": 50, "iron": 1.0, "pot": 300, "fluid": 0, "tags": "macha jhola tarkari"}, {"id": "fish_fry", "cat": "Protein", "name": "Fish Fry / Macha Bhaja (1 piece / 80g)", "cal": 195, "pro": 16.5, "carb": 4.0, "fat": 12.5, "fib": 0.0, "calc": 45, "iron": 0.9, "pot": 240, "fluid": 0, "tags": "fried fish"}, {"id": "french_fries", "cat": "FastFood", "name": "French Fries (1 medium pack / 100g)", "cal": 312, "pro": 3.5, "carb": 41.0, "fat": 15.0, "fib": 3.8, "calc": 18, "iron": 0.8, "pot": 579, "fluid": 0, "tags": "finger chips potato"}, {"id": "fried_chana", "cat": "Daily", "name": "Fried / Roasted Chana (1 small bowl / 50g)", "cal": 190, "pro": 9.5, "carb": 28.0, "fat": 4.5, "fib": 5.0, "calc": 55, "iron": 2.5, "pot": 380, "fluid": 0, "tags": "bhuna chana buta chickpea"}, {"id": "fried_rice_chicken", "cat": "FastFood", "name": "Fried Rice — Chicken / Egg (1 plate / 250g)", "cal": 410, "pro": 17.0, "carb": 54.0, "fat": 13.5, "fib": 2.5, "calc": 45, "iron": 2.0, "pot": 300, "fluid": 0, "tags": "chinese rice"}, {"id": "fried_rice_veg", "cat": "FastFood", "name": "Fried Rice — Veg (1 plate / 250g)", "cal": 350, "pro": 7.5, "carb": 56.0, "fat": 10.5, "fib": 3.0, "calc": 40, "iron": 1.6, "pot": 240, "fluid": 0, "tags": "chinese rice"}, {"id": "weight_gain_shake", "cat": "DrinksSweets", "name": "Gainer Shake (Milk + Banana + 1 tbsp PB + Oats)", "cal": 465, "pro": 17.0, "carb": 65.0, "fat": 16.5, "fib": 6.5, "calc": 320, "iron": 2.0, "pot": 960, "fluid": 250, "tags": "bulking smoothie"}, {"id": "garlic_bread", "cat": "FastFood", "name": "Garlic Bread / Stuffed (2 pieces)", "cal": 250, "pro": 6.5, "carb": 32.0, "fat": 10.5, "fib": 1.5, "calc": 75, "iron": 1.2, "pot": 95, "fluid": 0, "tags": "dominos pizza side"}, {"id": "ghee_tsp", "cat": "Staples", "name": "Ghee — Desi (1 tsp / 5g)", "cal": 45, "pro": 0.0, "carb": 0.0, "fat": 5.0, "fib": 0.0, "calc": 0, "iron": 0.0, "pot": 0, "fluid": 0, "tags": "ghia clarified butter"}, {"id": "gobi_paratha", "cat": "Staples", "name": "Gobi / Methi Paratha (1 medium)", "cal": 215, "pro": 5.2, "carb": 31.0, "fat": 7.5, "fib": 3.8, "calc": 45, "iron": 1.8, "pot": 210, "fluid": 0, "tags": "stuffed paratha"}, {"id": "grapes", "cat": "FruitsDairy", "name": "Grapes / Angoor (1 cup / 100g)", "cal": 69, "pro": 0.7, "carb": 18.0, "fat": 0.2, "fib": 0.9, "calc": 10, "iron": 0.4, "pot": 191, "fluid": 0, "tags": "angur fruit"}, {"id": "guava", "cat": "FruitsDairy", "name": "Guava / Pijuli (1 medium / 100g)", "cal": 68, "pro": 2.6, "carb": 14.0, "fat": 1.0, "fib": 5.4, "calc": 18, "iron": 0.3, "pot": 417, "fluid": 0, "tags": "amrood pijuli"}, {"id": "gulab_jamun", "cat": "DrinksSweets", "name": "Gulab Jamun (1 piece / 50g)", "cal": 175, "pro": 2.2, "carb": 26.0, "fat": 7.0, "fib": 0.3, "calc": 45, "iron": 0.3, "pot": 55, "fluid": 0, "tags": "mithai sweet"}, {"id": "honey_tbsp", "cat": "DrinksSweets", "name": "Honey / Madhu (1 tbsp / 20g)", "cal": 64, "pro": 0.1, "carb": 17.0, "fat": 0.0, "fib": 0.0, "calc": 1, "iron": 0.1, "pot": 11, "fluid": 0, "tags": "shahad"}, {"id": "horlicks_milk", "cat": "DrinksSweets", "name": "Horlicks / Bournvita Milk (1 glass / 250ml)", "cal": 225, "pro": 10.0, "carb": 28.0, "fat": 8.0, "fib": 0.5, "calc": 420, "iron": 3.0, "pot": 410, "fluid": 250, "tags": "malt drink"}, {"id": "ice_cream", "cat": "DrinksSweets", "name": "Ice Cream — Vanilla / Choc Scoop (1 scoop / 65g)", "cal": 145, "pro": 2.5, "carb": 17.0, "fat": 7.5, "fib": 0.3, "calc": 80, "iron": 0.2, "pot": 120, "fluid": 0, "tags": "dessert cone"}, {"id": "idli", "cat": "Staples", "name": "Idli (1 piece)", "cal": 58, "pro": 2.0, "carb": 12.0, "fat": 0.3, "fib": 0.6, "calc": 10, "iron": 0.4, "pot": 45, "fluid": 0, "tags": "south indian steamed"}, {"id": "jaggery", "cat": "DrinksSweets", "name": "Jaggery / Gud (1 piece / 20g)", "cal": 76, "pro": 0.1, "carb": 19.0, "fat": 0.0, "fib": 0.0, "calc": 16, "iron": 2.2, "pot": 200, "fluid": 0, "tags": "guda iron"}, {"id": "jalebi", "cat": "DrinksSweets", "name": "Jalebi (2 pieces / 60g)", "cal": 225, "pro": 1.5, "carb": 39.0, "fat": 7.2, "fib": 0.2, "calc": 10, "iron": 0.4, "pot": 25, "fluid": 0, "tags": "mithai sweet"}, {"id": "jeera_rice", "cat": "Staples", "name": "Jeera Rice / Veg Pulao (1 cup / 160g)", "cal": 245, "pro": 4.2, "carb": 44.0, "fat": 5.5, "fib": 1.0, "calc": 20, "iron": 1.4, "pot": 90, "fluid": 0, "tags": "pulao polao"}, {"id": "kachori", "cat": "FastFood", "name": "Kachori — Dal / Pyaaz (1 piece)", "cal": 215, "pro": 4.5, "carb": 24.0, "fat": 11.5, "fib": 2.0, "calc": 20, "iron": 1.1, "pot": 130, "fluid": 0, "tags": "fried snack"}, {"id": "kadhai_paneer", "cat": "Protein", "name": "Kadhai Paneer (1 bowl / 150g)", "cal": 270, "pro": 12.5, "carb": 10.0, "fat": 20.0, "fib": 2.2, "calc": 250, "iron": 1.1, "pot": 270, "fluid": 0, "tags": "cottage cheese"}, {"id": "kadhi_pakoda", "cat": "Curries", "name": "Kadhi Pakoda (1 bowl / 180g)", "cal": 210, "pro": 6.0, "carb": 20.0, "fat": 11.5, "fib": 2.0, "calc": 110, "iron": 1.2, "pot": 240, "fluid": 80, "tags": "besan curd curry"}, {"id": "kaju_katli", "cat": "DrinksSweets", "name": "Kaju Katli / Barfi (1 piece / 25g)", "cal": 120, "pro": 2.5, "carb": 14.0, "fat": 6.0, "fib": 0.4, "calc": 15, "iron": 0.6, "pot": 75, "fluid": 0, "tags": "mithai sweet"}, {"id": "karela_sabzi", "cat": "Curries", "name": "Karela / Bitter Gourd Fry (1 bowl / 100g)", "cal": 110, "pro": 2.2, "carb": 9.0, "fat": 7.0, "fib": 3.2, "calc": 30, "iron": 1.0, "pot": 310, "fluid": 0, "tags": "kalara bhaja"}, {"id": "kheer", "cat": "DrinksSweets", "name": "Kheer / Payesh (1 bowl / 150g)", "cal": 215, "pro": 5.5, "carb": 33.0, "fat": 6.5, "fib": 0.3, "calc": 160, "iron": 0.4, "pot": 200, "fluid": 80, "tags": "rice pudding"}, {"id": "khichdi", "cat": "Staples", "name": "Khichdi — Moong Dal (1 bowl / 200g)", "cal": 230, "pro": 8.5, "carb": 38.0, "fat": 4.5, "fib": 3.5, "calc": 30, "iron": 2.0, "pot": 260, "fluid": 0, "tags": "khechudi"}, {"id": "kiwi", "cat": "FruitsDairy", "name": "Kiwi Fruit (1 medium / 75g)", "cal": 46, "pro": 0.9, "carb": 11.0, "fat": 0.4, "fib": 2.3, "calc": 26, "iron": 0.2, "pot": 234, "fluid": 0, "tags": "fruit"}, {"id": "kulcha", "cat": "Staples", "name": "Kulcha — Amritsari / Stuffed (1 piece)", "cal": 275, "pro": 7.0, "carb": 44.0, "fat": 8.0, "fib": 2.5, "calc": 45, "iron": 1.8, "pot": 170, "fluid": 0, "tags": "naan flatbread"}, {"id": "laccha_paratha", "cat": "Staples", "name": "Laccha Paratha (1 piece)", "cal": 250, "pro": 5.5, "carb": 34.0, "fat": 10.0, "fib": 2.5, "calc": 22, "iron": 1.5, "pot": 110, "fluid": 0, "tags": "layered paratha"}, {"id": "laddu_besan", "cat": "DrinksSweets", "name": "Laddu — Besan / Motichoor (1 piece / 45g)", "cal": 195, "pro": 3.5, "carb": 25.0, "fat": 9.0, "fib": 1.2, "calc": 20, "iron": 0.8, "pot": 95, "fluid": 0, "tags": "laddoo sweet"}, {"id": "lassi_sweet", "cat": "DrinksSweets", "name": "Lassi — Sweet (1 glass / 250ml)", "cal": 210, "pro": 6.5, "carb": 32.0, "fat": 6.0, "fib": 0.0, "calc": 210, "iron": 0.2, "pot": 260, "fluid": 220, "tags": "curd drink"}, {"id": "lauki_sabzi", "cat": "Curries", "name": "Lauki / Bottle Gourd Curry (1 bowl / 150g)", "cal": 85, "pro": 1.8, "carb": 10.0, "fat": 4.0, "fib": 2.5, "calc": 35, "iron": 0.7, "pot": 250, "fluid": 0, "tags": "lau ghiya"}, {"id": "lemon_rice", "cat": "Staples", "name": "Lemon / Tamarind Rice (1 plate / 180g)", "cal": 270, "pro": 5.0, "carb": 46.0, "fat": 7.0, "fib": 1.8, "calc": 25, "iron": 1.5, "pot": 150, "fluid": 0, "tags": "chitranna"}, {"id": "maggi_noodles", "cat": "FastFood", "name": "Maggi / Yippee Noodles (1 single pack / 70g)", "cal": 310, "pro": 6.5, "carb": 44.0, "fat": 12.0, "fib": 2.2, "calc": 25, "iron": 2.0, "pot": 130, "fluid": 0, "tags": "instant noodles"}, {"id": "makhana", "cat": "FruitsDairy", "name": "Makhana — Roasted Fox Nuts (1 bowl / 25g)", "cal": 90, "pro": 2.4, "carb": 19.0, "fat": 0.3, "fib": 2.0, "calc": 15, "iron": 0.4, "pot": 110, "fluid": 0, "tags": "lotus seeds"}, {"id": "malai_kofta", "cat": "Curries", "name": "Malai Kofta (1 bowl / 150g)", "cal": 310, "pro": 7.5, "carb": 22.0, "fat": 21.5, "fib": 2.5, "calc": 130, "iron": 1.1, "pot": 270, "fluid": 0, "tags": "rich gravy"}, {"id": "manchurian_veg", "cat": "FastFood", "name": "Manchurian — Veg / Gobi (1 half plate / 150g)", "cal": 265, "pro": 5.5, "carb": 30.0, "fat": 13.5, "fib": 3.0, "calc": 45, "iron": 1.4, "pot": 260, "fluid": 0, "tags": "indo chinese"}, {"id": "manda_pitha", "cat": "Staples", "name": "Manda / Enduri Pitha (1 piece / 60g)", "cal": 155, "pro": 2.5, "carb": 27.0, "fat": 4.0, "fib": 1.5, "calc": 20, "iron": 0.8, "pot": 90, "fluid": 0, "tags": "odia pitha"}, {"id": "mango_shake", "cat": "DrinksSweets", "name": "Mango Milkshake (1 glass / 250ml)", "cal": 240, "pro": 7.5, "carb": 36.0, "fat": 7.5, "fib": 1.5, "calc": 250, "iron": 0.4, "pot": 480, "fluid": 240, "tags": "aam shake"}, {"id": "mango", "cat": "FruitsDairy", "name": "Mango — Ripe / Amba (1 medium / 150g)", "cal": 99, "pro": 1.4, "carb": 25.0, "fat": 0.6, "fib": 2.6, "calc": 18, "iron": 0.3, "pot": 277, "fluid": 0, "tags": "aam amba fruit"}, {"id": "matar_paneer", "cat": "Protein", "name": "Matar / Butter Paneer (1 bowl / 150g)", "cal": 280, "pro": 12.0, "carb": 11.0, "fat": 21.0, "fib": 2.0, "calc": 260, "iron": 1.0, "pot": 250, "fluid": 0, "tags": "paneer masala"}, {"id": "milk_full", "cat": "FruitsDairy", "name": "Milk — Full Cream (1 glass / 250ml)", "cal": 195, "pro": 8.0, "carb": 12.0, "fat": 12.5, "fib": 0.0, "calc": 295, "iron": 0.2, "pot": 350, "fluid": 250, "tags": "doodh buffalo"}, {"id": "milk_toned", "cat": "Daily", "name": "Milk — Toned (1 glass / 250ml)", "cal": 150, "pro": 8.0, "carb": 12.0, "fat": 7.5, "fib": 0.0, "calc": 290, "iron": 0.2, "pot": 340, "fluid": 250, "tags": "doodh khira dairy"}, {"id": "missi_roti", "cat": "Staples", "name": "Missi Roti (1 medium)", "cal": 125, "pro": 4.8, "carb": 19.0, "fat": 3.0, "fib": 3.2, "calc": 25, "iron": 1.6, "pot": 140, "fluid": 0, "tags": "besan roti"}, {"id": "momos_fried", "cat": "FastFood", "name": "Momos — Fried Veg / Chicken (6 pieces)", "cal": 340, "pro": 11.5, "carb": 38.0, "fat": 16.0, "fib": 2.0, "calc": 32, "iron": 1.4, "pot": 210, "fluid": 0, "tags": "kurkure momo"}, {"id": "momos_chicken_steam", "cat": "FastFood", "name": "Momos — Steamed Chicken (6 pieces)", "cal": 255, "pro": 15.0, "carb": 32.0, "fat": 7.0, "fib": 1.5, "calc": 30, "iron": 1.5, "pot": 220, "fluid": 0, "tags": "dimsum dumpling"}, {"id": "momos_veg_steam", "cat": "FastFood", "name": "Momos — Steamed Veg (6 pieces)", "cal": 210, "pro": 6.5, "carb": 36.0, "fat": 4.5, "fib": 2.8, "calc": 35, "iron": 1.2, "pot": 195, "fluid": 0, "tags": "dumpling"}, {"id": "moong_chilla", "cat": "Protein", "name": "Moong Dal Chilla (1 medium)", "cal": 135, "pro": 7.0, "carb": 18.0, "fat": 3.8, "fib": 3.5, "calc": 28, "iron": 1.6, "pot": 230, "fluid": 0, "tags": "cheela pancake"}, {"id": "mudhi", "cat": "Staples", "name": "Mudhi / Puffed Rice (1 bowl / 30g)", "cal": 112, "pro": 2.2, "carb": 25.0, "fat": 0.3, "fib": 0.5, "calc": 8, "iron": 1.2, "pot": 40, "fluid": 0, "tags": "muri murmura"}, {"id": "mushroom_curry", "cat": "Curries", "name": "Mushroom Masala Curry (1 bowl / 150g)", "cal": 145, "pro": 4.5, "carb": 10.0, "fat": 9.5, "fib": 2.0, "calc": 25, "iron": 1.0, "pot": 340, "fluid": 0, "tags": "chatu tarkari"}, {"id": "mushroom_raw", "cat": "Curries", "name": "Mushrooms — Button (75g)", "cal": 17, "pro": 2.3, "carb": 2.5, "fat": 0.2, "fib": 0.8, "calc": 3, "iron": 0.4, "pot": 238, "fluid": 0, "tags": "chatu"}, {"id": "muskmelon", "cat": "FruitsDairy", "name": "Muskmelon / Kharbuja (1 bowl / 150g)", "cal": 51, "pro": 1.3, "carb": 12.0, "fat": 0.3, "fib": 1.4, "calc": 14, "iron": 0.3, "pot": 400, "fluid": 120, "tags": "melon fruit"}, {"id": "mutton_biryani", "cat": "Staples", "name": "Mutton Biryani (1 plate / 300g)", "cal": 540, "pro": 23.0, "carb": 56.0, "fat": 24.0, "fib": 2.2, "calc": 55, "iron": 2.8, "pot": 430, "fluid": 0, "tags": "dum biryani"}, {"id": "mutton_curry", "cat": "Protein", "name": "Mutton Curry / Mansa Kassa (100g)", "cal": 260, "pro": 21.0, "carb": 4.0, "fat": 17.5, "fib": 0.6, "calc": 25, "iron": 2.6, "pot": 310, "fluid": 0, "tags": "goat meat mutton"}, {"id": "namkeen_bhujia", "cat": "FastFood", "name": "Namkeen / Mixture / Bhujia (1 small bowl / 40g)", "cal": 215, "pro": 5.0, "carb": 19.0, "fat": 13.5, "fib": 2.2, "calc": 22, "iron": 1.2, "pot": 175, "fluid": 0, "tags": "haldiram chanachur"}, {"id": "nimbu_pani", "cat": "DrinksSweets", "name": "Nimbu Pani / Lemon Water (1 glass / 250ml)", "cal": 45, "pro": 0.1, "carb": 11.0, "fat": 0.0, "fib": 0.1, "calc": 10, "iron": 0.1, "pot": 50, "fluid": 250, "tags": "shikanji hydration"}, {"id": "oats_dry", "cat": "Staples", "name": "Oats — Rolled (50g dry / 1 bowl cooked)", "cal": 190, "pro": 6.8, "carb": 33.0, "fat": 3.4, "fib": 5.0, "calc": 27, "iron": 2.2, "pot": 180, "fluid": 0, "tags": "oatmeal porridge"}, {"id": "orange_juice", "cat": "DrinksSweets", "name": "Orange / Mosambi Fresh Juice (1 glass / 250ml)", "cal": 115, "pro": 1.5, "carb": 26.0, "fat": 0.4, "fib": 0.5, "calc": 30, "iron": 0.4, "pot": 450, "fluid": 250, "tags": "fruit juice"}, {"id": "orange", "cat": "FruitsDairy", "name": "Orange / Santra / Kamala (1 medium)", "cal": 62, "pro": 1.2, "carb": 15.0, "fat": 0.2, "fib": 3.1, "calc": 52, "iron": 0.1, "pot": 237, "fluid": 0, "tags": "mosambi citrus"}, {"id": "ors_drink", "cat": "DrinksSweets", "name": "ORS / Electral Water (1 glass / 250ml)", "cal": 25, "pro": 0.0, "carb": 6.0, "fat": 0.0, "fib": 0.0, "calc": 0, "iron": 0.0, "pot": 195, "fluid": 250, "tags": "electrolyte sickle cell"}, {"id": "pakhala", "cat": "Staples", "name": "Pakhala Bhata — Watered Rice (1 large bowl)", "cal": 210, "pro": 4.0, "carb": 46.0, "fat": 0.5, "fib": 1.0, "calc": 25, "iron": 1.5, "pot": 110, "fluid": 250, "tags": "dahi pakhala odia"}, {"id": "palak_paneer", "cat": "Protein", "name": "Palak Paneer (1 bowl / 150g)", "cal": 225, "pro": 11.5, "carb": 7.5, "fat": 16.5, "fib": 2.8, "calc": 290, "iron": 2.6, "pot": 390, "fluid": 0, "tags": "spinach paneer"}, {"id": "paneer_bhurji", "cat": "Protein", "name": "Paneer Bhurji (1 bowl / 120g)", "cal": 265, "pro": 15.0, "carb": 6.0, "fat": 20.0, "fib": 1.2, "calc": 340, "iron": 0.8, "pot": 180, "fluid": 0, "tags": "scrambled paneer"}, {"id": "paneer_roll", "cat": "FastFood", "name": "Paneer Kathi Roll (1 roll)", "cal": 425, "pro": 16.0, "carb": 42.0, "fat": 21.0, "fib": 2.8, "calc": 220, "iron": 1.8, "pot": 230, "fluid": 0, "tags": "wrap roll"}, {"id": "paneer_paratha", "cat": "Staples", "name": "Paneer Paratha (1 medium)", "cal": 275, "pro": 9.5, "carb": 32.0, "fat": 12.0, "fib": 3.0, "calc": 135, "iron": 1.5, "pot": 160, "fluid": 0, "tags": "protein paratha"}, {"id": "paneer_tikka", "cat": "Protein", "name": "Paneer Tikka (4 pieces / 120g)", "cal": 285, "pro": 16.0, "carb": 7.0, "fat": 21.0, "fib": 1.5, "calc": 360, "iron": 0.9, "pot": 220, "fluid": 0, "tags": "grilled paneer"}, {"id": "paneer_raw", "cat": "Protein", "name": "Paneer — Raw / Cubed (100g)", "cal": 290, "pro": 18.0, "carb": 4.0, "fat": 22.0, "fib": 0.0, "calc": 480, "iron": 0.2, "pot": 110, "fluid": 0, "tags": "cottage cheese chhena"}, {"id": "pani_puri", "cat": "FastFood", "name": "Pani Puri / Gupchup / Golgappa (6 pieces)", "cal": 180, "pro": 4.0, "carb": 28.0, "fat": 6.0, "fib": 2.5, "calc": 25, "iron": 1.2, "pot": 175, "fluid": 60, "tags": "puchka gupchup street"}, {"id": "papaya", "cat": "FruitsDairy", "name": "Papaya / Amrutabhanda (1 bowl / 150g)", "cal": 65, "pro": 0.7, "carb": 16.0, "fat": 0.4, "fib": 2.6, "calc": 30, "iron": 0.4, "pot": 273, "fluid": 0, "tags": "papita fruit"}, {"id": "paratha_plain", "cat": "Staples", "name": "Paratha — Plain (1 medium)", "cal": 165, "pro": 3.5, "carb": 24.0, "fat": 6.0, "fib": 2.5, "calc": 18, "iron": 1.3, "pot": 95, "fluid": 0, "tags": "parota flatbread"}, {"id": "pasta_red", "cat": "FastFood", "name": "Pasta — Red Sauce / Arrabbiata (1 bowl / 200g)", "cal": 295, "pro": 9.0, "carb": 48.0, "fat": 7.5, "fib": 3.5, "calc": 45, "iron": 1.8, "pot": 320, "fluid": 0, "tags": "penne italian"}, {"id": "pasta_white", "cat": "FastFood", "name": "Pasta — White Sauce / Alfredo (1 bowl / 200g)", "cal": 385, "pro": 11.0, "carb": 46.0, "fat": 17.5, "fib": 2.2, "calc": 145, "iron": 1.5, "pot": 210, "fluid": 0, "tags": "creamy cheese pasta"}, {"id": "pav_bhaji", "cat": "FastFood", "name": "Pav Bhaji (2 butter pav + 1 bowl bhaji)", "cal": 460, "pro": 11.0, "carb": 64.0, "fat": 18.0, "fib": 5.5, "calc": 85, "iron": 2.8, "pot": 460, "fluid": 0, "tags": "mumbai street"}, {"id": "peanut_butter", "cat": "Protein", "name": "Peanut Butter (1 tbsp / 16g)", "cal": 95, "pro": 4.0, "carb": 3.2, "fat": 8.0, "fib": 1.0, "calc": 8, "iron": 0.3, "pot": 105, "fluid": 0, "tags": "badam butter"}, {"id": "peanuts", "cat": "FruitsDairy", "name": "Peanuts — Roasted / China Badam (30g)", "cal": 170, "pro": 7.5, "carb": 5.0, "fat": 14.5, "fib": 2.5, "calc": 27, "iron": 1.3, "pot": 210, "fluid": 0, "tags": "moongfali badam"}, {"id": "pear", "cat": "FruitsDairy", "name": "Pear / Nashpati (1 medium / 150g)", "cal": 85, "pro": 0.6, "carb": 22.0, "fat": 0.2, "fib": 4.6, "calc": 14, "iron": 0.3, "pot": 175, "fluid": 0, "tags": "fruit"}, {"id": "pineapple", "cat": "FruitsDairy", "name": "Pineapple / Sapuri (1 bowl / 150g)", "cal": 75, "pro": 0.8, "carb": 20.0, "fat": 0.2, "fib": 2.1, "calc": 20, "iron": 0.4, "pot": 165, "fluid": 0, "tags": "ananas fruit"}, {"id": "pistachios", "cat": "FruitsDairy", "name": "Pistachios / Pista (15g)", "cal": 85, "pro": 3.0, "carb": 4.2, "fat": 6.8, "fib": 1.5, "calc": 16, "iron": 0.6, "pot": 154, "fluid": 0, "tags": "dryfruit"}, {"id": "pizza_chicken", "cat": "FastFood", "name": "Pizza — Chicken / Non-Veg (1 medium slice)", "cal": 265, "pro": 13.0, "carb": 28.0, "fat": 11.0, "fib": 1.8, "calc": 155, "iron": 1.6, "pot": 195, "fluid": 0, "tags": "dominos pizza hut"}, {"id": "pizza_veg", "cat": "FastFood", "name": "Pizza — Margherita / Veg Cheese (1 medium slice)", "cal": 235, "pro": 9.5, "carb": 29.0, "fat": 9.0, "fib": 2.0, "calc": 165, "iron": 1.4, "pot": 165, "fluid": 0, "tags": "dominos cheese slice"}, {"id": "poha", "cat": "Staples", "name": "Poha / Chuda Bhaja (1 plate / 150g)", "cal": 220, "pro": 4.5, "carb": 38.0, "fat": 5.5, "fib": 2.2, "calc": 20, "iron": 2.5, "pot": 160, "fluid": 0, "tags": "flattened rice"}, {"id": "pomegranate", "cat": "Daily", "name": "Pomegranate / Dalimba (1 medium / 150g arils)", "cal": 125, "pro": 2.5, "carb": 28.0, "fat": 1.8, "fib": 6.0, "calc": 15, "iron": 0.5, "pot": 350, "fluid": 0, "tags": "anar dalimba fruit"}, {"id": "pongal", "cat": "Staples", "name": "Pongal — Ven Pongal (1 bowl / 180g)", "cal": 260, "pro": 7.0, "carb": 38.0, "fat": 8.5, "fib": 2.5, "calc": 25, "iron": 1.6, "pot": 190, "fluid": 0, "tags": "south indian"}, {"id": "popcorn_salted", "cat": "FastFood", "name": "Popcorn — Salted / Butter (1 large cup / 30g)", "cal": 140, "pro": 3.0, "carb": 19.0, "fat": 6.0, "fib": 3.5, "calc": 5, "iron": 0.8, "pot": 80, "fluid": 0, "tags": "cinema snack"}, {"id": "prawn_curry", "cat": "Protein", "name": "Prawn / Chingudi Curry (100g)", "cal": 155, "pro": 19.0, "carb": 4.0, "fat": 6.5, "fib": 0.5, "calc": 70, "iron": 1.8, "pot": 250, "fluid": 0, "tags": "shrimp chingudi"}, {"id": "pumpkin_sabzi", "cat": "Curries", "name": "Pumpkin / Kakharu Curry (1 bowl / 150g)", "cal": 115, "pro": 2.0, "carb": 16.0, "fat": 4.5, "fib": 2.5, "calc": 35, "iron": 0.9, "pot": 360, "fluid": 0, "tags": "kaddu boitalu"}, {"id": "pumpkin_seeds", "cat": "FruitsDairy", "name": "Pumpkin / Sunflower Seeds (1 tbsp / 15g)", "cal": 85, "pro": 4.2, "carb": 2.0, "fat": 7.2, "fib": 1.0, "calc": 8, "iron": 1.3, "pot": 120, "fluid": 0, "tags": "seeds magnesium"}, {"id": "puri", "cat": "Staples", "name": "Puri / Luchi (1 medium fried)", "cal": 115, "pro": 2.2, "carb": 14.0, "fat": 5.5, "fib": 1.2, "calc": 10, "iron": 0.8, "pot": 45, "fluid": 0, "tags": "poori fried bread"}, {"id": "ragi_roti", "cat": "Staples", "name": "Ragi / Mandia Roti or Malt (1 serving)", "cal": 135, "pro": 3.5, "carb": 26.0, "fat": 1.5, "fib": 3.8, "calc": 130, "iron": 1.8, "pot": 160, "fluid": 0, "tags": "mandia finger millet"}, {"id": "raisins", "cat": "FruitsDairy", "name": "Raisins / Kishmish (1 tbsp / 15g)", "cal": 45, "pro": 0.5, "carb": 12.0, "fat": 0.1, "fib": 0.6, "calc": 8, "iron": 0.3, "pot": 112, "fluid": 0, "tags": "kismis dryfruit"}, {"id": "raita", "cat": "Curries", "name": "Raita — Boondi / Cucumber Curd (1 bowl / 100g)", "cal": 85, "pro": 3.5, "carb": 8.0, "fat": 4.2, "fib": 0.5, "calc": 115, "iron": 0.3, "pot": 175, "fluid": 50, "tags": "dahi raita"}, {"id": "rajma_curry", "cat": "Curries", "name": "Rajma Curry (1 bowl / 150g)", "cal": 195, "pro": 9.5, "carb": 28.0, "fat": 5.0, "fib": 6.5, "calc": 50, "iron": 2.8, "pot": 460, "fluid": 0, "tags": "kidney beans"}, {"id": "rasam", "cat": "Curries", "name": "Rasam (1 bowl / 150ml)", "cal": 55, "pro": 1.8, "carb": 9.0, "fat": 1.5, "fib": 1.2, "calc": 22, "iron": 0.8, "pot": 190, "fluid": 130, "tags": "south indian soup"}, {"id": "rasgulla", "cat": "DrinksSweets", "name": "Rasgulla / Rasmalai (1 piece / 50g)", "cal": 135, "pro": 3.0, "carb": 26.0, "fat": 2.2, "fib": 0.0, "calc": 70, "iron": 0.1, "pot": 45, "fluid": 0, "tags": "rosogolla odia sweet"}, {"id": "rice_white", "cat": "Daily", "name": "Rice — Cooked White (1 cup / 150g)", "cal": 195, "pro": 3.5, "carb": 43.0, "fat": 0.4, "fib": 0.6, "calc": 15, "iron": 1.8, "pot": 55, "fluid": 0, "tags": "bhata chawal chaval"}, {"id": "roomali_roti", "cat": "Staples", "name": "Roomali Roti (1 large)", "cal": 140, "pro": 4.2, "carb": 28.0, "fat": 1.0, "fib": 1.5, "calc": 15, "iron": 1.1, "pot": 70, "fluid": 0, "tags": "thin roti"}, {"id": "saga_bhaja", "cat": "Curries", "name": "Saga Bhaja / Leafy Spinach Greens (1 bowl / 100g)", "cal": 75, "pro": 3.5, "carb": 6.0, "fat": 4.2, "fib": 3.5, "calc": 140, "iron": 3.2, "pot": 450, "fluid": 0, "tags": "saag palak iron"}, {"id": "salad_green", "cat": "Curries", "name": "Salad — Cucumber, Tomato & Onion (1 bowl)", "cal": 35, "pro": 1.2, "carb": 7.5, "fat": 0.2, "fib": 2.0, "calc": 22, "iron": 0.5, "pot": 260, "fluid": 60, "tags": "kachumber raw veg"}, {"id": "sambhar", "cat": "Curries", "name": "Sambhar (1 bowl / 150g)", "cal": 115, "pro": 4.5, "carb": 17.0, "fat": 3.0, "fib": 3.5, "calc": 35, "iron": 1.4, "pot": 320, "fluid": 80, "tags": "sambar dal"}, {"id": "samosa", "cat": "FastFood", "name": "Samosa / Singada (1 piece)", "cal": 240, "pro": 4.5, "carb": 28.0, "fat": 12.5, "fib": 2.0, "calc": 20, "iron": 1.2, "pot": 180, "fluid": 0, "tags": "singada odia"}, {"id": "samosa_chaat", "cat": "FastFood", "name": "Samosa Chaat (1 plate)", "cal": 365, "pro": 8.5, "carb": 48.0, "fat": 15.5, "fib": 4.5, "calc": 75, "iron": 2.0, "pot": 330, "fluid": 0, "tags": "street chaat"}, {"id": "santula", "cat": "Curries", "name": "Santula — Odia Boiled/Tempered Veg (1 bowl)", "cal": 110, "pro": 3.5, "carb": 16.0, "fat": 3.5, "fib": 4.5, "calc": 60, "iron": 1.5, "pot": 410, "fluid": 0, "tags": "odia healthy veg"}, {"id": "sattu_sharbat", "cat": "DrinksSweets", "name": "Sattu Sharbat (2 tbsp sattu + 250ml water)", "cal": 120, "pro": 6.5, "carb": 19.0, "fat": 1.7, "fib": 3.6, "calc": 38, "iron": 1.8, "pot": 240, "fluid": 250, "tags": "chhatua drink"}, {"id": "sattu_flour", "cat": "Protein", "name": "Sattu — Roasted Gram Flour (3 tbsp / 45g)", "cal": 175, "pro": 9.5, "carb": 28.0, "fat": 2.5, "fib": 5.5, "calc": 55, "iron": 2.8, "pot": 350, "fluid": 0, "tags": "chhatua protein"}, {"id": "soya_curry", "cat": "Protein", "name": "Soyabean Aloo Curry (1 bowl / 150g)", "cal": 185, "pro": 13.0, "carb": 19.0, "fat": 6.0, "fib": 4.5, "calc": 90, "iron": 3.0, "pot": 410, "fluid": 0, "tags": "soya badi tarkari"}, {"id": "soya_chunks", "cat": "Protein", "name": "Soyabean Chunks (50g dry)", "cal": 172, "pro": 26.0, "carb": 16.0, "fat": 0.3, "fib": 6.5, "calc": 175, "iron": 5.0, "pot": 600, "fluid": 0, "tags": "nutrela soya badi"}, {"id": "spring_roll", "cat": "FastFood", "name": "Spring Roll — Veg (2 pieces)", "cal": 250, "pro": 5.0, "carb": 30.0, "fat": 12.0, "fib": 2.2, "calc": 28, "iron": 1.1, "pot": 160, "fluid": 0, "tags": "chinese starter"}, {"id": "sprouts_moong", "cat": "Protein", "name": "Sprouts — Moong / Mixed (1 bowl / 100g)", "cal": 105, "pro": 7.5, "carb": 18.0, "fat": 0.5, "fib": 4.5, "calc": 35, "iron": 1.8, "pot": 320, "fluid": 0, "tags": "ankurit moong gaja muga"}, {"id": "sugarcane_juice", "cat": "DrinksSweets", "name": "Sugarcane Juice / Akhu Rasa (250ml)", "cal": 180, "pro": 0.5, "carb": 44.0, "fat": 0.1, "fib": 0.0, "calc": 25, "iron": 1.1, "pot": 150, "fluid": 250, "tags": "ganne ka ras"}, {"id": "suji_halwa", "cat": "DrinksSweets", "name": "Suji Halwa / Sheera (1 small bowl / 100g)", "cal": 265, "pro": 3.5, "carb": 38.0, "fat": 11.0, "fib": 1.0, "calc": 25, "iron": 0.8, "pot": 70, "fluid": 0, "tags": "sooji dessert"}, {"id": "sweet_corn", "cat": "FruitsDairy", "name": "Sweet Corn — Boiled (1 cup / 100g)", "cal": 96, "pro": 3.4, "carb": 21.0, "fat": 1.5, "fib": 2.4, "calc": 3, "iron": 0.5, "pot": 218, "fluid": 0, "tags": "bhutta makka"}, {"id": "tandoori_roti", "cat": "Staples", "name": "Tandoori Roti (1 piece)", "cal": 120, "pro": 3.8, "carb": 24.0, "fat": 0.8, "fib": 2.8, "calc": 20, "iron": 1.4, "pot": 100, "fluid": 0, "tags": "restaurant roti"}, {"id": "tofu", "cat": "Protein", "name": "Tofu / Soya Paneer (100g)", "cal": 110, "pro": 11.5, "carb": 2.5, "fat": 6.0, "fib": 0.8, "calc": 200, "iron": 2.0, "pot": 150, "fluid": 0, "tags": "vegan paneer"}, {"id": "tomato_khatta", "cat": "Curries", "name": "Tomato Khatta — Odia Sweet Chutney (3 tbsp)", "cal": 65, "pro": 0.8, "carb": 14.0, "fat": 1.0, "fib": 1.2, "calc": 12, "iron": 0.4, "pot": 150, "fluid": 0, "tags": "odia khatta"}, {"id": "upma", "cat": "Staples", "name": "Upma — Suji / Rava (1 bowl / 150g)", "cal": 215, "pro": 5.0, "carb": 34.0, "fat": 6.5, "fib": 2.0, "calc": 22, "iron": 1.4, "pot": 140, "fluid": 0, "tags": "semolina breakfast"}, {"id": "uttapam", "cat": "Staples", "name": "Uttapam — Onion / Veg (1 medium)", "cal": 185, "pro": 4.5, "carb": 32.0, "fat": 4.0, "fib": 2.2, "calc": 25, "iron": 1.0, "pot": 145, "fluid": 0, "tags": "south indian"}, {"id": "vada_pav", "cat": "FastFood", "name": "Vada Pav (1 piece)", "cal": 295, "pro": 6.5, "carb": 42.0, "fat": 11.5, "fib": 3.0, "calc": 35, "iron": 1.6, "pot": 265, "fluid": 0, "tags": "mumbai burger"}, {"id": "patty_puff", "cat": "FastFood", "name": "Veg / Egg Puff / Aloo Patties (1 piece)", "cal": 255, "pro": 5.0, "carb": 28.0, "fat": 14.0, "fib": 1.5, "calc": 22, "iron": 1.0, "pot": 140, "fluid": 0, "tags": "bakery puff"}, {"id": "besara_veg", "cat": "Curries", "name": "Veg Besara — Odia Mustard Curry (1 bowl / 150g)", "cal": 155, "pro": 4.2, "carb": 16.0, "fat": 8.0, "fib": 3.8, "calc": 65, "iron": 1.5, "pot": 370, "fluid": 0, "tags": "odia mustard vegetable"}, {"id": "veg_biryani", "cat": "Staples", "name": "Veg Biryani (1 plate / 250g)", "cal": 360, "pro": 8.0, "carb": 58.0, "fat": 10.5, "fib": 3.5, "calc": 50, "iron": 1.8, "pot": 280, "fluid": 0, "tags": "pulav rice"}, {"id": "veg_sandwich", "cat": "FastFood", "name": "Veg Sandwich — Plain / Chutney (1 full)", "cal": 215, "pro": 6.0, "carb": 34.0, "fat": 6.0, "fib": 3.2, "calc": 55, "iron": 1.6, "pot": 230, "fluid": 0, "tags": "bread sandwich"}, {"id": "walnuts", "cat": "FruitsDairy", "name": "Walnuts / Akhrot (4 halves / 15g)", "cal": 98, "pro": 2.3, "carb": 2.1, "fat": 9.8, "fib": 1.0, "calc": 15, "iron": 0.4, "pot": 66, "fluid": 0, "tags": "omega dryfruit"}, {"id": "watermelon", "cat": "FruitsDairy", "name": "Watermelon / Tarbuj (1 bowl / 200g)", "cal": 60, "pro": 1.2, "carb": 15.0, "fat": 0.3, "fib": 0.8, "calc": 14, "iron": 0.5, "pot": 224, "fluid": 150, "tags": "tarbuj hydration"}, {"id": "whey_05", "cat": "Daily", "name": "Whey Protein — Gold 100% (0.5 scoop / 15g)", "cal": 60, "pro": 12.0, "carb": 1.5, "fat": 0.8, "fib": 0.0, "calc": 65, "iron": 0.3, "pot": 80, "fluid": 0, "tags": "protein supplement shake"}, {"id": "whey_075", "cat": "Daily", "name": "Whey Protein — Gold 100% (0.75 scoop / 23g)", "cal": 90, "pro": 18.0, "carb": 2.2, "fat": 1.1, "fib": 0.0, "calc": 98, "iron": 0.4, "pot": 120, "fluid": 0, "tags": "protein supplement shake"}, {"id": "whey_10", "cat": "Daily", "name": "Whey Protein — Gold 100% (1.0 scoop / 31g)", "cal": 120, "pro": 24.0, "carb": 3.0, "fat": 1.5, "fib": 0.0, "calc": 130, "iron": 0.5, "pot": 160, "fluid": 0, "tags": "protein supplement shake"}];
 
     const HW_PRESETS = {
@@ -817,18 +1107,111 @@
       drink_juice:  { cal: 48,  pro: 0.5, carb: 11.5, fat: 0.1, fib: 0.3, calc: 15, iron: 0.3, pot: 120, fluid: 95 }
     };
 
+    const CONDITION_DEFAULTS = {
+      scd: {
+        name: 'Sickle Cell Disease (SCD)',
+        badge: '🩸 Sickle Cell Disease',
+        bannerTitle: '🩸 Sickle Cell Protocol Active',
+        bannerDesc: 'Priority: Steady fluid intake (3.0L - 3.4L+) to maintain capillary flow & prevent sickling crises.',
+        cal: 2200, pro: 90, water: 3200,
+        timerHint: '💡 Sip water during rest sets to keep red blood cells flexible and avoid sickling!'
+      },
+      weight_gain: {
+        name: 'Weight Gain & Calisthenics',
+        badge: '🏋️ Weight Gain & Bulking',
+        bannerTitle: '🏋️ Muscle Bulking Protocol Active',
+        bannerDesc: 'Priority: Calorie surplus (+300-500 kcal) & 90g+ protein with post-workout whey recovery.',
+        cal: 2350, pro: 95, water: 2800,
+        timerHint: '💡 Breathe deep and drink fluids to power your muscle hyper-recovery!'
+      },
+      anemia: {
+        name: 'Iron Deficiency Anemia',
+        badge: '🩺 Iron Deficiency Care',
+        bannerTitle: '🩺 Iron & Hemoglobin Protocol Active',
+        bannerDesc: 'Priority: Iron-dense meals (chana, dalma, jaggery) & Vitamin C co-factors. Avoid tea with meals.',
+        cal: 2100, pro: 85, water: 2600,
+        timerHint: '💡 Steady rest between sets to prevent fatigue and oxygen depletion.'
+      },
+      wellness: {
+        name: 'General Wellness',
+        badge: '💧 General Wellness',
+        bannerTitle: '💧 Balanced Health Protocol Active',
+        bannerDesc: 'Priority: RDA balanced macros, whole Indian staples & steady hydration.',
+        cal: 2000, pro: 75, water: 2500,
+        timerHint: '💡 Take a breath, stay consistent, and keep your body energized!'
+      }
+    };
+
+    const I18N = {
+      en: {
+        navToday: "Today", navFood: "Food", navWorkout: "Workout", navSettings: "Settings",
+        routineTitle: "⚡ 1-Tap Daily Routine Log", routineDesc: "3 Eggs, Chana, Apples, Dalimba, Rice+Dal, 3 Rotis & Milk",
+        logAll: "+ Log All", dailyTargets: "Daily Targets", cal: "Calories", pro: "Protein", wat: "Hydration",
+        macroTitle: "Macros & Key Minerals", carbs: "Carbs", fats: "Healthy Fats", fiber: "Fiber", calcium: "Calcium", iron: "Iron (Fe)", potassium: "Potassium",
+        mealsToday: "Logged Meals Today", searchFood: "+ Search Food", mealPortion: "1. Meal & Portion",
+        timerTitle: "⏱️ CALISTHENICS REST & WATER TIMER"
+      },
+      or: {
+        navToday: "ଆଜି (Today)", navFood: "ଖାଦ୍ୟ (Food)", navWorkout: "କସରତ (Workout)", navSettings: "ସେଟିଂସ୍ (Settings)",
+        routineTitle: "⚡ ୧-ଟ୍ୟାପ୍ ଦୈନିକ ଖାଦ୍ୟ ଲଗ୍", routineDesc: "୩ ଅଣ୍ଡା, ଭଜା ବୁଟ, ସେଓ, ଡାଳିମ୍ବ, ଭାତ+ଡାଲି, ୩ ରୁଟି ଓ କ୍ଷୀର",
+        logAll: "+ ସବୁ ଯୋଡ଼ନ୍ତୁ", dailyTargets: "ଦୈନିକ ଲକ୍ଷ୍ୟ (Targets)", cal: "କ୍ୟାଲୋରୀ", pro: "ପ୍ରୋଟିନ୍", wat: "ଜଳୀୟ ଅଂଶ",
+        macroTitle: "ପୁଷ୍ଟିକର ଉପାଦାନ (Macros)", carbs: "କାର୍ବ୍ସ", fats: "ସ୍ନେହସାର (Fats)", fiber: "ଫାଇବର", calcium: "କ୍ୟାଲସିୟମ୍", iron: "ଲୌହସାର (Iron)", potassium: "ପୋଟାସିୟମ୍",
+        mealsToday: "ଆଜି ଖାଇଥିବା ଖାଦ୍ୟ", searchFood: "+ ଖାଦ୍ୟ ଖୋଜନ୍ତୁ", mealPortion: "୧. ଖାଦ୍ୟ ଓ ପରିମାଣ",
+        timerTitle: "⏱️ ବିଶ୍ରାମ ଓ ପାଣି ଟାଇମର୍"
+      },
+      hi: {
+        navToday: "आज (Today)", navFood: "भोजन (Food)", navWorkout: "कसरत (Workout)", navSettings: "सेटिंग्स (Settings)",
+        routineTitle: "⚡ 1-टैप दैनिक भोजन लॉग", routineDesc: "3 अंडे, भुना चना, सेब, अनार, चावल+दाल, 3 रोटी व दूध",
+        logAll: "+ सब जोड़ें", dailyTargets: "दैनिक लक्ष्य (Targets)", cal: "कैलोरी", pro: "प्रोटीन", wat: "जल स्तर",
+        macroTitle: "पोषक तत्व (Macros)", carbs: "कार्ब्स", fats: "वसा (Fats)", fiber: "फाइबर", calcium: "कैल्शियम", iron: "आयरन (Fe)", potassium: "पोटेशियम",
+        mealsToday: "आज खाया गया भोजन", searchFood: "+ भोजन खोजें", mealPortion: "1. भोजन और मात्रा",
+        timerTitle: "⏱️ रेस्ट एवं पानी टाइमर"
+      }
+    };
+
     function todayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    function calculateAge(dobStr) {
+      if (!dobStr) return null;
+      const dob = new Date(dobStr);
+      const diff = Date.now() - dob.getTime();
+      const ageDt = new Date(diff);
+      return Math.abs(ageDt.getUTCFullYear() - 1970);
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.user) {
+            parsed.user = {
+              name: 'Mukteswar',
+              dob: '2008-04-26',
+              gender: 'Male',
+              condition: 'scd',
+              theme: 'default',
+              lang: 'en',
+              onboarded: true
+            };
+          }
+          return parsed;
+        }
       } catch (e) {}
       return {
-        settings: { calGoal: 2200, proGoal: 90, waterGoal: 3000, heightCm: 168, startWeight: 45.0 },
+        user: {
+          name: 'Mukteswar',
+          dob: '2008-04-26',
+          gender: 'Male',
+          condition: 'scd',
+          theme: 'default',
+          lang: 'en',
+          onboarded: false
+        },
+        settings: { calGoal: 2200, proGoal: 90, waterGoal: 3200, heightCm: 168, startWeight: 45.0 },
         customFoods: [],
         days: {},
         weights: [{ date: todayISO(), kg: 45.0 }]
@@ -847,6 +1230,7 @@
     let searchDebounceTimer = null;
     let restTimerInterval = null;
     let restTimerSeconds = 0;
+    let tempSelectedCondition = 'scd';
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -894,9 +1278,11 @@
       haptic(12);
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + tab).classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
-      if (tab === 'progress') renderProgress();
+      const p = document.getElementById('tab-' + tab);
+      if (p) p.classList.add('active');
+      const b = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+      if (b) b.classList.add('active');
+      if (tab === 'settings') renderSettings();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -912,7 +1298,7 @@
       let extraWat = 0;
       if (wo && wo.syncCalories !== false && wo.routine !== 'Rest / Stretch') {
         extraCal = Number(wo.burned) || 0;
-        if (extraCal > 0) extraWat = 400;
+        if (extraCal > 0) extraWat = (state.user && state.user.condition === 'scd') ? 500 : 400;
       }
       return {
         calGoal: s.calGoal + extraCal,
@@ -938,7 +1324,8 @@
 
     function setRing(elId, pct) {
       const circ = 226.2;
-      document.getElementById(elId).style.strokeDashoffset = circ * (1 - Math.min(1, Math.max(0, pct)));
+      const el = document.getElementById(elId);
+      if (el) el.style.strokeDashoffset = circ * (1 - Math.min(1, Math.max(0, pct)));
     }
 
     function updateHydrationPaceAndKidneys(totalFluid, waterGoal, totalProtein) {
@@ -963,7 +1350,7 @@
       fillEl.style.width = `${fillPct}%`;
 
       if (diff >= 0) {
-        statusEl.textContent = `✅ Ahead by +${diff} ml (Pacing Safe)`;
+        statusEl.textContent = `✅ Ahead by +${diff} ml (Flow Safe)`;
         statusEl.style.color = '#34d399';
         fillEl.style.background = '#10b981';
       } else if (Math.abs(diff) <= 250) {
@@ -979,7 +1366,7 @@
       const ratioBadge = document.getElementById('kidneyRatioBadge');
       if (totalProtein > 5) {
         const mlPerG = (totalFluid / totalProtein).toFixed(0);
-        ratioBadge.textContent = `${mlPerG} ml / g protein ${mlPerG >= 33 ? '🛡️ Safe' : '⚠️ Need +Water'}`;
+        ratioBadge.textContent = `${mlPerG} ml / g protein ${mlPerG >= 33 ? '🛡️ Safe Flush' : '⚠️ Low Fluid Flush'}`;
         ratioBadge.style.color = mlPerG >= 33 ? '#34d399' : '#fbbf24';
       } else {
         ratioBadge.textContent = 'Awaiting protein log';
@@ -991,6 +1378,13 @@
       const t = calcDayTotals(currentDate);
       const tgt = getDynamicTargets(currentDate);
       const wo = getDay(currentDate).workout;
+      const condKey = (state.user && state.user.condition) || 'scd';
+      const condInfo = CONDITION_DEFAULTS[condKey] || CONDITION_DEFAULTS.scd;
+
+      // Condition banner updates
+      document.getElementById('bannerCondTitle').textContent = condInfo.bannerTitle;
+      document.getElementById('bannerCondDesc').textContent = condInfo.bannerDesc;
+      document.getElementById('timerHint').textContent = condInfo.timerHint;
 
       const syncBanner = document.getElementById('todaySyncBanner');
       if (wo && wo.routine) {
@@ -1031,6 +1425,16 @@
       document.getElementById('valIron').textContent = `${t.iron.toFixed(1)} mg`;
       document.getElementById('valPot').textContent = `${Math.round(t.pot)} mg`;
 
+      // Iron alert if Anemia protocol is active
+      const ironBox = document.getElementById('lblIron');
+      if (condKey === 'anemia') {
+        ironBox.style.color = t.iron >= 18 ? '#34d399' : '#fb923c';
+        ironBox.textContent = `Iron (Fe) ${t.iron >= 18 ? '🎯 Target' : '⚠️ Need +Fe'}`;
+      } else {
+        ironBox.style.color = 'var(--muted)';
+        ironBox.textContent = 'Iron (Fe)';
+      }
+
       const listEl = document.getElementById('todayFoodList');
       const foods = getDay(currentDate).foods;
       if (!foods.length) {
@@ -1045,6 +1449,13 @@
             <button class="btn btn-danger btn-sm" onclick="removeFood(${idx})">✕</button>
           </div>
         `).join('');
+      }
+
+      // Topbar user name
+      if (state.user && state.user.name) {
+        document.getElementById('userBadgeTop').textContent = condInfo.badge.split(' ')[0] + ' ' + state.user.name;
+        const age = calculateAge(state.user.dob);
+        document.getElementById('userSubTop').textContent = `${age ? age + 'y • ' : ''}${condInfo.name}`;
       }
     }
 
@@ -1270,12 +1681,10 @@
       resEl.innerHTML = '<div class="empty-note">Searching fast nutrition servers...</div>';
 
       let rawProducts = [];
-      let anySucceeded = false;
 
       if (/^\d{8,14}$/.test(q)) {
         try {
           const data = await fetchWithTimeout(`https://world.openfoodfacts.org/api/v2/product/${q}.json?fields=product_name,brands,nutriments`, 6000);
-          anySucceeded = true;
           if (data && data.product) rawProducts = [data.product];
         } catch (e) {}
       }
@@ -1283,7 +1692,6 @@
       if (!rawProducts.length) {
         try {
           const data = await fetchWithTimeout(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=8&fields=product_name,brands,nutriments`, 7500);
-          anySucceeded = true;
           if (data && Array.isArray(data.hits)) rawProducts = data.hits;
         } catch (e) {}
       }
@@ -1291,7 +1699,6 @@
       if (!rawProducts.length) {
         try {
           const data = await fetchWithTimeout(`https://in.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=8&fields=product_name,brands,nutriments`, 8000);
-          anySucceeded = true;
           if (data && Array.isArray(data.products)) rawProducts = data.products;
         } catch (e) {}
       }
@@ -1474,7 +1881,7 @@
           document.querySelectorAll('#hwLevelChips .chip').forEach(c => c.classList.toggle('active', c.dataset.level === lv));
         }
       });
-      const minMatch = txt.match(/(\d+)\s*(min|minute|mins|m)/i);
+      const minMatch = txt.match(/(\d+)\s*(min|minute|mins|m )/i);
       const kcalMatch = txt.match(/(\d+)\s*(kcal|cal|calories)/i);
       if (minMatch) document.getElementById('hwMins').value = minMatch[1];
       if (kcalMatch) document.getElementById('hwBurned').value = kcalMatch[1];
@@ -1536,7 +1943,7 @@
       saveState();
       renderDashboard();
       renderWorkout();
-      showToast(syncCalories && burned > 0 ? `Synced! Calorie goal +${burned} kcal & +400ml water` : 'Workout saved!');
+      showToast(syncCalories && burned > 0 ? `Synced! Calorie goal +${burned} kcal & hydration adjusted` : 'Workout saved!');
     }
 
     function renderWorkout() {
@@ -1610,12 +2017,32 @@
       state.weights.sort((a, b) => a.date.localeCompare(b.date));
       saveState();
       document.getElementById('weightInput').value = '';
-      renderProgress();
+      renderSettings();
       showToast(`Weight ${val.toFixed(1)} kg saved!`);
     }
 
-    function renderProgress() {
+    function renderSettings() {
       const s = state.settings;
+      const u = state.user || {};
+      const condKey = u.condition || 'scd';
+      const condInfo = CONDITION_DEFAULTS[condKey] || CONDITION_DEFAULTS.scd;
+
+      // Profile header card
+      document.getElementById('setProfileName').textContent = u.name || 'User';
+      const age = calculateAge(u.dob);
+      document.getElementById('setProfileMeta').textContent = `${age ? age + ' yrs • ' : ''}${u.gender || 'Male'} • DOB: ${u.dob || 'Not set'}`;
+      document.getElementById('setConditionBadge').textContent = condInfo.badge;
+
+      // Highlight active condition in settings card
+      document.querySelectorAll('#settingsConditionGrid .condition-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.cond === condKey);
+      });
+
+      // Theme & Lang
+      document.getElementById('themeSelector').value = u.theme || 'default';
+      document.getElementById('langSelector').value = u.lang || 'en';
+
+      // BMI & Milestone
       const latest = state.weights.length ? state.weights[state.weights.length - 1].kg : s.startWeight;
       const hM = s.heightCm / 100;
       const bmi = latest / (hM * hM);
@@ -1649,6 +2076,64 @@
 
       drawWeightChart(targetKg);
       drawWeeklyChart();
+    }
+
+    function switchCondition(condKey) {
+      haptic(20);
+      if (!state.user) state.user = {};
+      state.user.condition = condKey;
+      const conf = CONDITION_DEFAULTS[condKey];
+      if (conf) {
+        state.settings.calGoal = conf.cal;
+        state.settings.proGoal = conf.pro;
+        state.settings.waterGoal = conf.water;
+      }
+      saveState();
+      renderAll();
+      showToast(`Switched to ${conf.name}`);
+    }
+
+    function applyTheme(themeName) {
+      if (!state.user) state.user = {};
+      state.user.theme = themeName;
+      document.body.className = `theme-${themeName}`;
+      saveState();
+      showToast(`Theme updated`);
+    }
+
+    function applyLanguage(langCode) {
+      if (!state.user) state.user = {};
+      state.user.lang = langCode;
+      saveState();
+      const t = I18N[langCode] || I18N.en;
+
+      // Apply translations to UI elements
+      document.getElementById('navTextToday').textContent = t.navToday;
+      document.getElementById('navTextFood').textContent = t.navFood;
+      document.getElementById('navTextWorkout').textContent = t.navWorkout;
+      document.getElementById('navTextSettings').textContent = t.navSettings;
+
+      document.getElementById('txtRoutineTitle').textContent = t.routineTitle;
+      document.getElementById('txtRoutineDesc').textContent = t.routineDesc;
+      document.getElementById('btnLogRoutine').textContent = t.logAll;
+      document.getElementById('txtDailyTargets').textContent = t.dailyTargets;
+      document.getElementById('txtRingCal').textContent = t.cal;
+      document.getElementById('txtRingPro').textContent = t.pro;
+      document.getElementById('txtRingWat').textContent = t.wat;
+
+      document.getElementById('txtMacroTitle').textContent = t.macroTitle;
+      document.getElementById('lblCarb').textContent = t.carbs;
+      document.getElementById('lblFat').textContent = t.fats;
+      document.getElementById('lblFib').textContent = t.fiber;
+      document.getElementById('lblCalc').textContent = t.calcium;
+      document.getElementById('lblPot').textContent = t.potassium;
+
+      document.getElementById('txtMealsLoggedToday').textContent = t.mealsToday;
+      document.getElementById('btnSearchFoodToday').textContent = t.searchFood;
+      document.getElementById('txtMealPortion').textContent = t.mealPortion;
+      document.getElementById('txtTimerTitle').textContent = t.timerTitle;
+
+      showToast(`Language set to ${langCode.toUpperCase()}`);
     }
 
     function drawWeightChart(targetKg) {
@@ -1710,14 +2195,36 @@
       document.getElementById('weeklyChart').innerHTML = svg;
     }
 
-    function saveSettings() {
+    function saveSettingsGoals() {
       state.settings.calGoal = parseInt(document.getElementById('setCal').value, 10) || 2200;
       state.settings.proGoal = parseInt(document.getElementById('setPro').value, 10) || 90;
-      state.settings.waterGoal = parseInt(document.getElementById('setWat').value, 10) || 3000;
+      state.settings.waterGoal = parseInt(document.getElementById('setWat').value, 10) || 3200;
       state.settings.heightCm = parseFloat(document.getElementById('setHt').value) || 168;
       saveState();
       renderAll();
-      showToast('Goals updated!');
+      showToast('Nutritional targets updated!');
+    }
+
+    // Direct Device Storage (File System Access API or instant download)
+    async function directSaveToDeviceFile() {
+      haptic(25);
+      const jsonStr = JSON.stringify(state, null, 2);
+      if ('showSaveFilePicker' in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: `LeanTrack_Data_${todayISO()}.json`,
+            types: [{ description: 'JSON Tracker Backup', accept: { 'application/json': ['.json'] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          showToast('Directly saved to your device file! 💾');
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+      exportBackup();
     }
 
     function exportBackup() {
@@ -1726,7 +2233,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = `LeanTrack_Backup_${todayISO()}.json`;
       a.click();
-      showToast('Backup downloaded');
+      showToast('Backup JSON downloaded to device');
     }
 
     function importBackup(evt) {
@@ -1747,6 +2254,80 @@
       reader.readAsText(file);
     }
 
+    // Onboarding Modal Handling
+    function openOnboardingModal(isEditing = false) {
+      haptic(15);
+      const modal = document.getElementById('onboardingModal');
+      const u = state.user || {};
+      document.getElementById('obName').value = u.name || '';
+      document.getElementById('obDob').value = u.dob || '2008-04-26';
+      document.getElementById('obGender').value = u.gender || 'Male';
+      document.getElementById('obHeight').value = state.settings.heightCm || 168;
+      const latestWt = state.weights.length ? state.weights[state.weights.length - 1].kg : state.settings.startWeight;
+      document.getElementById('obWeight').value = latestWt || 45.0;
+      tempSelectedCondition = u.condition || 'scd';
+      selectObCondition(tempSelectedCondition);
+      updateObAgeDisplay();
+
+      document.getElementById('obCloseBtn').style.display = isEditing ? 'block' : 'none';
+      document.getElementById('btnSaveOnboarding').textContent = isEditing ? 'Save Changes' : '🚀 Save & Open LeanTrack';
+      modal.classList.add('open');
+    }
+
+    function closeOnboardingModal() {
+      document.getElementById('onboardingModal').classList.remove('open');
+    }
+
+    function updateObAgeDisplay() {
+      const dobVal = document.getElementById('obDob').value;
+      const age = calculateAge(dobVal);
+      document.getElementById('obAgeText').textContent = age != null ? `Calculated Age: ${age} years old` : 'Age: --';
+    }
+
+    function selectObCondition(condKey) {
+      tempSelectedCondition = condKey;
+      document.querySelectorAll('#obConditionGrid .condition-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.cond === condKey);
+      });
+    }
+
+    function saveOnboardingProfile() {
+      const name = document.getElementById('obName').value.trim() || 'Mukteswar';
+      const dob = document.getElementById('obDob').value || '2008-04-26';
+      const gender = document.getElementById('obGender').value;
+      const ht = parseFloat(document.getElementById('obHeight').value) || 168;
+      const wt = parseFloat(document.getElementById('obWeight').value) || 45.0;
+
+      if (!state.user) state.user = {};
+      state.user.name = name;
+      state.user.dob = dob;
+      state.user.gender = gender;
+      state.user.condition = tempSelectedCondition;
+      state.user.onboarded = true;
+
+      state.settings.heightCm = ht;
+      state.settings.startWeight = wt;
+
+      // Apply condition goals
+      const conf = CONDITION_DEFAULTS[tempSelectedCondition];
+      if (conf) {
+        state.settings.calGoal = conf.cal;
+        state.settings.proGoal = conf.pro;
+        state.settings.waterGoal = conf.water;
+      }
+
+      // Record weight if needed
+      const existing = state.weights.find(w => w.date === currentDate);
+      if (existing) existing.kg = wt;
+      else state.weights.push({ date: currentDate, kg: wt });
+
+      saveState();
+      closeOnboardingModal();
+      renderAll();
+      showToast(`Welcome, ${name}! Profile customized.`);
+    }
+
+    // Event listeners
     document.getElementById('mealChips').addEventListener('click', e => {
       if (!e.target.classList.contains('chip')) return;
       haptic(10);
@@ -1797,22 +2378,37 @@
       renderDashboard();
       renderFoodLibrary();
       renderWorkout();
-      renderProgress();
+      renderSettings();
       updateSmartPreview();
+      if (state.user && state.user.theme) {
+        document.body.className = `theme-${state.user.theme}`;
+      }
+      if (state.user && state.user.lang && state.user.lang !== 'en') {
+        applyLanguage(state.user.lang);
+      }
     }
 
     renderAll();
-  
-    // Register Service Worker for PWA Install & Offline Support
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
+
+    // Startup Splash & Onboarding Trigger
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) splash.classList.add('fade-out');
+        if (!state.user || !state.user.onboarded) {
+          setTimeout(() => openOnboardingModal(false), 200);
+        }
+      }, 750);
+
+      // Register Service Worker for PWA Offline caching
+      if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').then(reg => {
-          console.log('LeanTrack Service Worker registered:', reg.scope);
+          console.log('LeanTrack SW active:', reg.scope);
         }).catch(err => {
           console.log('SW registration note:', err);
         });
-      });
-    }
+      }
+    });
   </script>
 
 </body>
